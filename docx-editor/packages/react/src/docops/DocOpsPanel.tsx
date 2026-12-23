@@ -16,6 +16,7 @@
  * 'end_turn'.
  */
 
+import { API_KEY_STORAGE } from './storageKeys';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { RightDockPanel } from '../components/RightDockPanel';
 import { MaterialSymbol } from '../components/ui/Icons';
@@ -96,7 +97,7 @@ type DisplayMessage =
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
-export const API_KEY_STORAGE = 'casual_docops_api_key';
+export { API_KEY_STORAGE };
 const MCP_STORAGE = 'casual_docops_mcp_servers';
 const MODEL = 'claude-haiku-4-5-20251001';
 const DEFAULT_MAX_TOOL_ROUNDS = 12;
