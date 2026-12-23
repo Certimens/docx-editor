@@ -14,6 +14,7 @@ import type { Plugin } from 'prosemirror-state';
 import type { Command, EditorState } from 'prosemirror-state';
 
 import {
+  DOCX_FEATURE_IDS,
   disabledFeatureSet,
   isFeatureEnabled,
   isCommandVetoed,
@@ -55,6 +56,25 @@ describe('features flag-map (docs#272)', () => {
   it('an empty / missing map disables nothing', () => {
     expect(disabledFeatureSet(undefined).size).toBe(0);
     expect(disabledFeatureSet({}).size).toBe(0);
+  });
+});
+
+describe('per-entry menu switches', () => {
+  // The entries a host most often has to remove: each leaves the host's own
+  // flow (mail client, theme, public issue tracker, third-party lookups).
+  const ids = ['emailAsAttachment', 'colorTheme', 'reportIssue', 'onlineLookups'] as const;
+
+  it('are published in the feature-id catalog', () => {
+    for (const id of ids) expect(DOCX_FEATURE_IDS).toContain(id);
+  });
+
+  it('default to enabled and are hidden only by an explicit false', () => {
+    for (const id of ids) {
+      expect(isFeatureEnabled(undefined, id, true)).toBe(true);
+      expect(isFeatureEnabled({}, id, true)).toBe(true);
+      expect(isFeatureEnabled({ [id]: false }, id, true)).toBe(false);
+      expect(disabledFeatureSet({ [id]: false }).has(id)).toBe(true);
+    }
   });
 });
 

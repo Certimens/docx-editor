@@ -49,6 +49,22 @@ export const DOCX_FEATURE_IDS = [
   'underline',
   'strikethrough',
   'paintFormat',
+  // ── Individual menu entries a host may not want ──
+  // File → Email as attachment: hands the .docx to the device's mail client,
+  // outside whatever submission flow the host owns.
+  'emailAsAttachment',
+  // View → Theme (and the title-bar toggle): for a host that owns the
+  // light/dark choice itself and drives the editor's theme from outside.
+  'colorTheme',
+  // Help → Report issue: opens this project's public issue tracker, which is
+  // not where a host's own users should be sent.
+  'reportIssue',
+  // Tools → Dictionary / Translate / Explore, their shortcuts and the
+  // "Translate selection" context-menu entries. Each sends the selected text
+  // to a public third-party service (dictionaryapi.dev, MyMemory / Lingva,
+  // Wikipedia); a host bound by a data-processing agreement switches them off
+  // rather than leaving a Content-Security-Policy to fail them one by one.
+  'onlineLookups',
 ] as const;
 
 /** A known DocxEditor feature id. Hosts may also pass arbitrary string keys. */
