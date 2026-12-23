@@ -1308,8 +1308,7 @@ const EDITING_MODES: readonly EditingModeDef[] = [
 /**
  * Floating page indicator shown next to the scrollbar while the user
  * scrolls a multi-page document. Wrapped so the `{current} of {total}`
- * template runs through `t()`; `useTranslation()` only works inside
- * `<LocaleProvider>`, which `DocxEditor`'s own body is not.
+ * template runs through `t()`.
  */
 function PageIndicator({
   currentPage,
@@ -1749,7 +1748,7 @@ function findTextInPmParagraph(
 /**
  * DocxEditor - Complete DOCX editor component
  */
-export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function DocxEditor(
+const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function DocxEditor(
   {
     documentBuffer,
     document: initialDocument,
@@ -11922,6 +11921,26 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
     </LocaleProvider>
   );
 });
+
+/**
+ * The public component: the editor, inside its own locale.
+ *
+ * `useTranslation()` resolves against the nearest `<LocaleProvider>`, and
+ * the editor's body used to sit *above* the one it rendered — so every
+ * `t()` called directly in that body (the right-click menu, the document
+ * surface's accessible name, the version-preview bar) answered in English
+ * whatever `i18n` said. Providing the locale one level up makes the `i18n`
+ * prop apply to the whole editor, body included.
+ */
+export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(
+  function DocxEditor(props, ref) {
+    return (
+      <LocaleProvider i18n={props.i18n}>
+        <DocxEditorInner {...props} ref={ref} />
+      </LocaleProvider>
+    );
+  }
+);
 
 // ============================================================================
 // EXPORTS
