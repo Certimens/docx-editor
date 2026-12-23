@@ -256,12 +256,30 @@ export {
   type ProfilePatchWire,
 } from './file-source';
 
-// Spell-check asset config — host must call this with URLs for the
-// Hunspell .aff / .dic files before the Tools → Spell check toggle
-// runs (lazy-loaded). The dictionary asset files aren't bundled into
-// this lib so the consumer's bundler (Vite, webpack, etc.) handles
-// asset hashing.
-export { setSpellAssetUrls } from './lib/spellcheck/service';
+// Spell-check dictionary config. The library ships the Hunspell engine
+// and no words: the host says which language to check and how to load
+// its dictionary — via the `spellCheck` prop or `configureSpellCheck()`
+// — and neither the engine nor the dictionary is fetched until the
+// Tools → Spell check toggle is switched on. `setSpellAssetUrls` is the
+// original two-URL shorthand for a single dictionary.
+export {
+  setSpellAssetUrls,
+  configureSpellCheck,
+  clearUserDictionary,
+  type SpellCheckConfig,
+  type SpellDictionary,
+  type SpellDictionaryLoader,
+} from './lib/spellcheck/service';
+export {
+  rankSuggestions,
+  type SpellLexicon,
+  type RankSuggestionsOptions,
+} from './lib/spellcheck/suggest';
+export {
+  addReplacementRules,
+  FRENCH_ELISION_RULES,
+  type ReplacementRule,
+} from './lib/spellcheck/affix';
 
 // Writing-assistant worker URL — same pattern as `setSpellAssetUrls`:
 // the consumer's bundler produces the worker asset URL and hands it
