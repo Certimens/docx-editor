@@ -41,6 +41,9 @@ jobs:
   docker:
     name: Publish bundled image
     runs-on: ubuntu-latest
+    # Certimens fork: upstream's publishing job. It must not run from this
+    # repository, whatever tag or dispatch reaches it.
+    if: github.repository == 'CasualOffice/docs'
     environment: dockerhub
     steps:
       - uses: actions/checkout@v6
@@ -130,7 +133,8 @@ jobs:
     needs: docker
     # Only on the tag-push release path. A manual dispatch is just an
     # on-demand multi-arch image rebuild; the GitHub Release already exists.
-    if: github.event_name != 'workflow_dispatch'
+    # Certimens fork: never from this repository (see the docker job).
+    if: github.repository == 'CasualOffice/docs' && github.event_name != 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v6
         with:

@@ -48,6 +48,9 @@ jobs:
   release:
     name: Version + Publish
     runs-on: ubuntu-latest
+    # Certimens fork: upstream's publishing job. It must not run from this
+    # repository, whatever tag or dispatch reaches it.
+    if: github.repository == 'CasualOffice/docs'
     # NODE_PASS lives as an environment secret on `dockerhub`. Attaching
     # the job to that environment is what makes `${{ secrets.NODE_PASS }}`
     # resolve to the real npm automation token. No branch policy.

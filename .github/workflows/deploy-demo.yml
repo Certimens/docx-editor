@@ -26,6 +26,9 @@ jobs:
   build:
     name: Build Vite demo
     runs-on: ubuntu-latest
+    # Certimens fork: upstream's demo deployment. It must not run from this
+    # repository, whatever tag or dispatch reaches it.
+    if: github.repository == 'CasualOffice/docs'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -77,6 +80,9 @@ jobs:
     name: Deploy to Pages
     needs: build
     runs-on: ubuntu-latest
+    # Certimens fork: upstream's demo deployment. It must not run from this
+    # repository, whatever tag or dispatch reaches it.
+    if: github.repository == 'CasualOffice/docs'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

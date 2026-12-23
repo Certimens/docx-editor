@@ -1,0 +1,92 @@
+name: Release (Certimens tarball)
+
+# Certimens fork only — not for upstream.
+#
+# Builds the React package and attaches it, renamed `@certimens/docx-editor`,
+# to a GitHub Release. A consumer then depends on the release asset's URL:
+#
+#   "@certimens/docx-editor": "https://github.com/Certimens/docx-editor/releases/download/certimens-v1.4.2-certimens.3/certimens-docx-editor-1.4.2-certimens.3.tgz"
+#
+# and its lockfile pins the sha512 of that file, so `npm ci` needs neither a
+# registry nor a token, and refuses an asset that was replaced afterwards.
+#
+# Trigger: a pushed tag only (`certimens-v<upstream version>-certimens.<n>`: the prefix keeps the tag out of the upstream release workflow, which listens to `v*.*.*-*`). There is
+# deliberately no `pull_request` / `pull_request_target` trigger: nothing here
+# runs on a pull request, from a fork or otherwise, and the only credential is
+# the job's own GITHUB_TOKEN, scoped to creating the release.
+
+on:
+  push:
+    tags:
+      - 'certimens-v*'
+
+concurrency:
+  group: release-certimens-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and attach the tarball
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # Creating the release and uploading its asset. Nothing else.
+      contents: write
+    defaults:
+      run:
+        working-directory: docx-editor
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Only the design-system submodule is needed (its tokens and components
+      # are inlined by the build); `collab` is not. Both are declared with SSH
+      # URLs, which a runner cannot use — the public HTTPS one is the same repo.
+      - name: Fetch the design-system submodule
+        working-directory: .
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --depth 1 docx-editor/vendor/design-system
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.14'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build core + react packages
+        run: bun run build
+
+      # A release is not cut from a tree that does not pass its own checks.
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Unit tests
+        run: bun test
+
+      - name: Check translations
+        run: node scripts/validate-i18n.mjs validate
+
+      - name: Pack as @certimens/docx-editor
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/pack-certimens.mjs --version "${TAG#certimens-v}" --out "$RUNNER_TEMP/pack"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" "$RUNNER_TEMP"/pack/*.tgz \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --notes "Certimens build of the editor. Install from the attached tarball; the consumer's lockfile pins its sha512."
