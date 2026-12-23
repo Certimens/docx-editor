@@ -2119,6 +2119,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
   const showZoomControlEffective = isFeatureEnabled(features, 'zoomControl', showZoomControl);
   const showPrintButtonEffective = isFeatureEnabled(features, 'printButton', showPrintButton);
   const showOutlineEffective = showOutline && isFeatureEnabled(features, 'outline', true);
+  // Menu entries a host can switch off one by one (menu bar, compact toolbar
+  // and command palette alike).
+  const emailAsAttachmentEnabled = isFeatureEnabled(features, 'emailAsAttachment', true);
+  const colorThemeEnabled = isFeatureEnabled(features, 'colorTheme', true);
+  const reportIssueEnabled = isFeatureEnabled(features, 'reportIssue', true);
+  // Dictionary, Translate and Explore all send the selected text to a public
+  // third-party service; one switch removes every way into them.
+  const onlineLookupsEnabled = isFeatureEnabled(features, 'onlineLookups', true);
   // Paint format (format painter) — when set, the next non-empty
   // selection will receive these marks. Esc cancels. Toolbar button
   // toggles between idle/armed.
@@ -4295,7 +4303,13 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       // Mod+Shift+Y → open Dictionary dialog (Google Docs convention, A4).
       // Same dialog the Tools → Dictionary menu item opens, with the
       // current selection (if any) pre-filled.
-      if (cmdOrCtrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'y') {
+      if (
+        cmdOrCtrl &&
+        e.shiftKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === 'y' &&
+        !disabledFeaturesRef.current.has('onlineLookups')
+      ) {
         e.preventDefault();
         handleOpenDictionary();
       }
@@ -6354,16 +6368,18 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       const targetLabel =
         lastTranslateTarget &&
         TRANSLATE_LANGUAGES.find((l) => l.code === lastTranslateTarget)?.label;
-      if (targetLabel) {
+      if (onlineLookupsEnabled) {
+        if (targetLabel) {
+          items.push({
+            action: 'translateQuickReplace',
+            label: `Translate to ${targetLabel}`,
+          });
+        }
         items.push({
-          action: 'translateQuickReplace',
-          label: `Translate to ${targetLabel}`,
+          action: 'translateSelection',
+          label: 'Translate selection…',
         });
       }
-      items.push({
-        action: 'translateSelection',
-        label: 'Translate selection…',
-      });
       if (aiRewriteReady) {
         items.push({ action: 'aiRewrite', label: 'Rewrite with AI' });
       }
@@ -6413,6 +6429,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     contextMenu.cursorInTable,
     contextMenu.tableContext,
     aiRewriteReady,
+    onlineLookupsEnabled,
     aiSummarizeReady,
     aiAskReady,
     t,
@@ -9852,7 +9869,11 @@ body { background: white; }
                         onOpen={appShellHidden ? undefined : handleOpenDocument}
                         onSave={handleDownloadDocument}
                         onMakeCopy={appShellHidden ? undefined : handleMakeCopy}
-                        onEmailAsAttachment={appShellHidden ? undefined : handleEmailAsAttachment}
+                        onEmailAsAttachment={
+                          appShellHidden || !emailAsAttachmentEnabled
+                            ? undefined
+                            : handleEmailAsAttachment
+                        }
                         onOpenVersionHistory={
                           appShellHidden
                             ? undefined
@@ -9902,7 +9923,9 @@ body { background: white; }
                         onExportOdt={handleExportOdt}
                         onExportMd={handleExportMd}
                         /* Branding/support entries the host owns in embedded. */
-                        onReportBug={appShellHidden ? undefined : handleReportBug}
+                        onReportBug={
+                          appShellHidden || !reportIssueEnabled ? undefined : handleReportBug
+                        }
                         onShowAbout={appShellHidden ? undefined : handleShowAbout}
                         onOpenCommandPalette={() => setShowCommandPalette(true)}
                         onOpenKeyboardShortcuts={() => setShowKeyboardShortcuts(true)}
@@ -9914,7 +9937,7 @@ body { background: white; }
                         onConvertTableToText={
                           state.pmTableContext?.isInTable ? handleConvertTableToText : undefined
                         }
-                        onOpenDictionary={handleOpenDictionary}
+                        onOpenDictionary={onlineLookupsEnabled ? handleOpenDictionary : undefined}
                         // LLM-stack entry points hidden: onOpenTranslate,
                         // onTranslateDocument, onOpenWritingAssistant,
                         // onOpenExplore. WebLLM inference blocks the main
@@ -9928,7 +9951,7 @@ body { background: white; }
                         onOpenCitations={handleOpenCitations}
                         onInsertShape={handleInsertShape}
                         onInsertTextBox={handleInsertTextBox}
-                        onSetColorTheme={handleSetColorTheme}
+                        onSetColorTheme={colorThemeEnabled ? handleSetColorTheme : undefined}
                         colorTheme={colorTheme}
                         isDirty={isDirty}
                         isSaving={isSaving}
@@ -11759,12 +11782,16 @@ body { background: white; }
                         path: 'File',
                         run: handleMakeCopy,
                       },
-                      {
-                        id: 'file.email',
-                        label: 'Email as attachment…',
-                        path: 'File',
-                        run: handleEmailAsAttachment,
-                      },
+                      ...(emailAsAttachmentEnabled
+                        ? [
+                            {
+                              id: 'file.email',
+                              label: 'Email as attachment…',
+                              path: 'File',
+                              run: handleEmailAsAttachment,
+                            },
+                          ]
+                        : []),
                       {
                         // Discoverability: version history exists in the side rail,
                         // but Google-Docs muscle memory looks for it in File. Open
@@ -11908,24 +11935,28 @@ body { background: white; }
                         shortcut: '⌘0',
                         run: () => handleZoomChange(1),
                       },
-                      {
-                        id: 'view.themeAuto',
-                        label: 'Theme: match system',
-                        path: 'View',
-                        run: () => handleSetColorTheme('auto'),
-                      },
-                      {
-                        id: 'view.themeLight',
-                        label: 'Theme: light',
-                        path: 'View',
-                        run: () => handleSetColorTheme('light'),
-                      },
-                      {
-                        id: 'view.themeDark',
-                        label: 'Theme: dark',
-                        path: 'View',
-                        run: () => handleSetColorTheme('dark'),
-                      },
+                      ...(colorThemeEnabled
+                        ? [
+                            {
+                              id: 'view.themeAuto',
+                              label: t('toolbar.themeSystem'),
+                              path: 'View',
+                              run: () => handleSetColorTheme('auto'),
+                            },
+                            {
+                              id: 'view.themeLight',
+                              label: t('toolbar.themeLight'),
+                              path: 'View',
+                              run: () => handleSetColorTheme('light'),
+                            },
+                            {
+                              id: 'view.themeDark',
+                              label: t('toolbar.themeDark'),
+                              path: 'View',
+                              run: () => handleSetColorTheme('dark'),
+                            },
+                          ]
+                        : []),
                       // Strict co-editing — only when a collab session wired the
                       // plugin. Mirrors OnlyOffice's Fast/Strict co-editing mode.
                       ...(strictCoEditAvailable
@@ -12029,25 +12060,29 @@ body { background: white; }
                         shortcut: '⌘⇧C',
                         run: handleOpenWordCount,
                       },
-                      {
-                        id: 'tools.dictionary',
-                        label: 'Dictionary',
-                        path: 'Tools',
-                        shortcut: '⌘⇧Y',
-                        run: handleOpenDictionary,
-                      },
-                      {
-                        id: 'tools.translate',
-                        label: 'Translate…',
-                        path: 'Tools',
-                        run: handleOpenTranslate,
-                      },
-                      {
-                        id: 'tools.explore',
-                        label: 'Explore…',
-                        path: 'Tools',
-                        run: handleOpenExplore,
-                      },
+                      ...(onlineLookupsEnabled
+                        ? [
+                            {
+                              id: 'tools.dictionary',
+                              label: 'Dictionary',
+                              path: 'Tools',
+                              shortcut: '⌘⇧Y',
+                              run: handleOpenDictionary,
+                            },
+                            {
+                              id: 'tools.translate',
+                              label: 'Translate…',
+                              path: 'Tools',
+                              run: handleOpenTranslate,
+                            },
+                            {
+                              id: 'tools.explore',
+                              label: 'Explore…',
+                              path: 'Tools',
+                              run: handleOpenExplore,
+                            },
+                          ]
+                        : []),
                       {
                         id: 'tools.citations',
                         label: 'Citations…',
@@ -12095,12 +12130,16 @@ body { background: white; }
                         run: handleToggleVersionHistory,
                       },
 
-                      {
-                        id: 'help.report',
-                        label: 'Report a bug',
-                        path: 'Help',
-                        run: handleReportBug,
-                      },
+                      ...(reportIssueEnabled
+                        ? [
+                            {
+                              id: 'help.report',
+                              label: 'Report a bug',
+                              path: 'Help',
+                              run: handleReportBug,
+                            },
+                          ]
+                        : []),
                       {
                         id: 'help.about',
                         label: t('toolbar.about'),

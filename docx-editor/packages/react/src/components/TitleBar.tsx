@@ -12,7 +12,7 @@
  * - TitleBarRight: right-aligned actions slot
  */
 
-import React, { useCallback, useState, Children, isValidElement } from 'react';
+import React, { useCallback, useContext, useState, Children, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 import { MenuDropdown, SubMenuItem } from './ui/MenuDropdown';
 import type { MenuEntry } from './ui/MenuDropdown';
@@ -25,6 +25,7 @@ import { useEditorToolbar } from './EditorToolbarContext';
 import type { FormattingAction } from './Toolbar';
 import { useTranslation } from '../i18n';
 import { openReportIssue } from './reportIssue';
+import { DisabledFeaturesContext } from './features';
 
 // ============================================================================
 // Default Doc Icon (shown when no Logo is provided)
@@ -246,6 +247,7 @@ function ThemeToggleButton() {
 
 export function MenuBar() {
   const { t } = useTranslation();
+  const disabledFeatures = useContext(DisabledFeaturesContext);
   const ctx = useEditorToolbar();
   const {
     disabled = false,
@@ -1114,11 +1116,15 @@ export function MenuBar() {
                   { type: 'separator' as const } as MenuEntry,
                 ]
               : []),
-            {
-              icon: 'bug_report',
-              label: t('toolbar.reportIssue'),
-              onClick: () => (onReportBug ? onReportBug() : openReportIssue()),
-            } as MenuEntry,
+            ...(disabledFeatures.has('reportIssue')
+              ? []
+              : [
+                  {
+                    icon: 'bug_report',
+                    label: t('toolbar.reportIssue'),
+                    onClick: () => (onReportBug ? onReportBug() : openReportIssue()),
+                  } as MenuEntry,
+                ]),
             ...(onShowAbout
               ? [
                   { type: 'separator' as const } as MenuEntry,
