@@ -41,6 +41,11 @@
       "import": "./dist/mcp-reexport.mjs",
       "require": "./dist/mcp-reexport.js"
     },
+    "./spellcheck": {
+      "types": "./dist/spellcheck.d.ts",
+      "import": "./dist/spellcheck.mjs",
+      "require": "./dist/spellcheck.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./embed-runtime": {
       "types": "./dist/embed/embed-runtime.d.mts",
@@ -69,6 +74,9 @@
       ],
       "mcp": [
         "./dist/mcp-reexport.d.ts"
+      ],
+      "spellcheck": [
+        "./dist/spellcheck.d.ts"
       ]
     }
   },

@@ -186,6 +186,10 @@ export interface CasualEditorProps {
    */
   ai?: DocxEditorProps['ai'];
   /**
+   * Spell-check dictionary configuration. Forwarded to DocxEditor.spellCheck.
+   */
+  spellCheck?: DocxEditorProps['spellCheck'];
+  /**
    * Per-control feature-flag map (docs#272). Forwarded to the underlying
    * `DocxEditor.features` — hides/disables toolbar controls by id.
    */
@@ -271,6 +275,7 @@ export const CasualEditor = forwardRef<CasualEditorRef, CasualEditorProps>(
       onSelectionChange,
       onError,
       ai,
+      spellCheck,
       features,
       editorExtensions,
       onAutosaveState,
@@ -493,6 +498,7 @@ export const CasualEditor = forwardRef<CasualEditorRef, CasualEditorProps>(
         renderTitleBarRight={renderCollabPresence}
         docopsTransport={createDocOpsTransport({ collabWsUrl: collabBackend, room: collabRoom })}
         ai={ai}
+        spellCheck={spellCheck}
         {...docxEditorProps}
       />
     );

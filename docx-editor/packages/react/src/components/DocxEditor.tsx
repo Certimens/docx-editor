@@ -256,6 +256,9 @@ import {
   suggestionsFor,
   ignoreWord,
   addWordToDictionary,
+  configureSpellCheck,
+  onSpellDictionaryLoaded,
+  type SpellCheckConfig,
 } from '../lib/spellcheck/service';
 import { getGrammarCheckerImpl, isGrammarEnabled, setGrammarEnabled } from '../lib/grammar/service';
 import { SpellSuggestionsMenu } from './SpellSuggestionsMenu';
@@ -936,6 +939,21 @@ export interface DocxEditorProps {
    * fires after each document write the assistant performs.
    */
   ai?: AiProp;
+  /**
+   * Spell-check dictionary: which language to check and how to load it.
+   *
+   * The editor ships the Hunspell engine and no words. `loadDictionary` is
+   * called — and the engine itself imported — only once the user switches
+   * Tools → Spell check on (or had it on last session), so a dictionary of
+   * any size costs nothing at first load. Changing `language` swaps the
+   * dictionary in place. Keep the object referentially stable (`useMemo` or
+   * a module constant) — a new `loadDictionary` identity reloads it.
+   *
+   * Equivalent to calling `configureSpellCheck()` before mount; without
+   * either (or the older `setSpellAssetUrls`) the toggle reports that no
+   * dictionary is available.
+   */
+  spellCheck?: SpellCheckConfig;
 }
 
 export type { AiProp, DocOpsAction };
@@ -1833,6 +1851,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     documentLang,
     agentPanel,
     wordCompat = false,
+    spellCheck,
     docopsTransport,
     docopsMaxToolRounds,
     ai,
@@ -3345,6 +3364,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       setSpellChecker(null);
     };
   }, []);
+  // Hand the host's dictionary choice to the service. Declared before the
+  // restore-on-mount effect further down so the configuration is in place
+  // by the time that effect asks for the dictionary. Not undone on unmount:
+  // the service is a page-level singleton and the next mount configures it
+  // again.
+  useEffect(() => {
+    if (spellCheck) configureSpellCheck(spellCheck);
+  }, [spellCheck]);
 
   const GRAMMAR_KEY = 'docx-editor-grammar-enabled';
   const [grammarOn, setGrammarOn] = useState<boolean>(() => {
@@ -7231,6 +7258,17 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       }
     })();
   }, [spellOn, getActiveEditorView]);
+
+  // A dictionary that lands outside a toggle — another accepted language,
+  // or the reload after the host switched language — repaints the squiggles.
+  useEffect(
+    () =>
+      onSpellDictionaryLoaded(() => {
+        const view = getActiveEditorView();
+        if (view) refreshSpellcheckDecorations(view);
+      }),
+    [getActiveEditorView]
+  );
 
   // A5 — Replace the selection (captured in `translateRange`) with a
   // per-mark-run translation. Each text node inside the range is
