@@ -2033,6 +2033,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
   const showZoomControlEffective = isFeatureEnabled(features, 'zoomControl', showZoomControl);
   const showPrintButtonEffective = isFeatureEnabled(features, 'printButton', showPrintButton);
   const showOutlineEffective = showOutline && isFeatureEnabled(features, 'outline', true);
+  // Menu entries a host can switch off one by one (menu bar, compact toolbar
+  // and command palette alike).
+  const emailAsAttachmentEnabled = isFeatureEnabled(features, 'emailAsAttachment', true);
+  const colorThemeEnabled = isFeatureEnabled(features, 'colorTheme', true);
+  const reportIssueEnabled = isFeatureEnabled(features, 'reportIssue', true);
+  // Dictionary, Translate and Explore all send the selected text to a public
+  // third-party service; one switch removes every way into them.
+  const onlineLookupsEnabled = isFeatureEnabled(features, 'onlineLookups', true);
   // Paint format (format painter) — when set, the next non-empty
   // selection will receive these marks. Esc cancels. Toolbar button
   // toggles between idle/armed.
@@ -4210,7 +4218,13 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       // Mod+Shift+Y → open Dictionary dialog (Google Docs convention, A4).
       // Same dialog the Tools → Dictionary menu item opens, with the
       // current selection (if any) pre-filled.
-      if (cmdOrCtrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'y') {
+      if (
+        cmdOrCtrl &&
+        e.shiftKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === 'y' &&
+        !disabledFeaturesRef.current.has('onlineLookups')
+      ) {
         e.preventDefault();
         handleOpenDictionary();
       }
@@ -6303,18 +6317,20 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       })();
       const targetLanguage =
         lastTranslateTarget && TRANSLATE_LANGUAGES.find((l) => l.code === lastTranslateTarget);
-      if (targetLanguage) {
+      if (onlineLookupsEnabled) {
+        if (targetLanguage) {
+          items.push({
+            action: 'translateQuickReplace',
+            label: t('dialogs.translateDocument.translateToButton', {
+              language: t(targetLanguage.labelKey),
+            }),
+          });
+        }
         items.push({
-          action: 'translateQuickReplace',
-          label: t('dialogs.translateDocument.translateToButton', {
-            language: t(targetLanguage.labelKey),
-          }),
+          action: 'translateSelection',
+          label: t('chat.slashTranslateLabel'),
         });
       }
-      items.push({
-        action: 'translateSelection',
-        label: t('chat.slashTranslateLabel'),
-      });
       if (aiRewriteReady) {
         items.push({ action: 'aiRewrite', label: t('contextMenu.rewriteWithAi') });
       }
@@ -6364,6 +6380,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     contextMenu.cursorInTable,
     contextMenu.tableContext,
     aiRewriteReady,
+    onlineLookupsEnabled,
     aiSummarizeReady,
     aiAskReady,
     t,
@@ -7384,7 +7401,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     openWatermark: () => setShowWatermarkDialog(true),
     openAccessibility: handleOpenAccessibility,
     openBuildingBlocks: handleOpenBuildingBlocks,
-    openDictionary: handleOpenDictionary,
+    openDictionary: onlineLookupsEnabled ? handleOpenDictionary : undefined,
     openCitations: handleOpenCitations,
   };
 
@@ -9677,7 +9694,9 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                             onSave={handleDownloadDocument}
                             onMakeCopy={appShellHidden ? undefined : handleMakeCopy}
                             onEmailAsAttachment={
-                              appShellHidden ? undefined : handleEmailAsAttachment
+                              appShellHidden || !emailAsAttachmentEnabled
+                                ? undefined
+                                : handleEmailAsAttachment
                             }
                             onOpenVersionHistory={
                               appShellHidden
@@ -9711,7 +9730,9 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                             onExportOdt={handleExportOdt}
                             onExportMd={handleExportMd}
                             /* Branding/support entries the host owns in embedded. */
-                            onReportBug={appShellHidden ? undefined : handleReportBug}
+                            onReportBug={
+                              appShellHidden || !reportIssueEnabled ? undefined : handleReportBug
+                            }
                             onConvertSelectionToTable={handleConvertSelectionToTable}
                             onConvertTableToText={
                               state.pmTableContext?.isInTable ? handleConvertTableToText : undefined
@@ -9724,7 +9745,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                             // existing handlers when ready.
                             onInsertShape={handleInsertShape}
                             onInsertTextBox={handleInsertTextBox}
-                            onSetColorTheme={handleSetColorTheme}
+                            onSetColorTheme={colorThemeEnabled ? handleSetColorTheme : undefined}
                             colorTheme={colorTheme}
                             isDirty={isDirty}
                             isSaving={isSaving}
@@ -11577,12 +11598,16 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                         path: t('toolbar.file'),
                         run: handleMakeCopy,
                       },
-                      {
-                        id: 'file.email',
-                        label: t('toolbar.emailAsAttachment'),
-                        path: t('toolbar.file'),
-                        run: handleEmailAsAttachment,
-                      },
+                      ...(emailAsAttachmentEnabled
+                        ? [
+                            {
+                              id: 'file.email',
+                              label: t('toolbar.emailAsAttachment'),
+                              path: t('toolbar.file'),
+                              run: handleEmailAsAttachment,
+                            },
+                          ]
+                        : []),
                       {
                         // Discoverability: version history exists in the side rail,
                         // but Google-Docs muscle memory looks for it in File. Open
@@ -11728,24 +11753,28 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                         shortcut: '⌘0',
                         run: () => handleZoomChange(1),
                       },
-                      {
-                        id: 'view.themeAuto',
-                        label: t('commandPalette.themeMatchSystem'),
-                        path: t('toolbar.view'),
-                        run: () => handleSetColorTheme('auto'),
-                      },
-                      {
-                        id: 'view.themeLight',
-                        label: t('commandPalette.themeLight'),
-                        path: t('toolbar.view'),
-                        run: () => handleSetColorTheme('light'),
-                      },
-                      {
-                        id: 'view.themeDark',
-                        label: t('commandPalette.themeDark'),
-                        path: t('toolbar.view'),
-                        run: () => handleSetColorTheme('dark'),
-                      },
+                      ...(colorThemeEnabled
+                        ? [
+                            {
+                              id: 'view.themeAuto',
+                              label: t('commandPalette.themeMatchSystem'),
+                              path: t('toolbar.view'),
+                              run: () => handleSetColorTheme('auto'),
+                            },
+                            {
+                              id: 'view.themeLight',
+                              label: t('commandPalette.themeLight'),
+                              path: t('toolbar.view'),
+                              run: () => handleSetColorTheme('light'),
+                            },
+                            {
+                              id: 'view.themeDark',
+                              label: t('commandPalette.themeDark'),
+                              path: t('toolbar.view'),
+                              run: () => handleSetColorTheme('dark'),
+                            },
+                          ]
+                        : []),
                       // Strict co-editing — only when a collab session wired the
                       // plugin. Mirrors OnlyOffice's Fast/Strict co-editing mode.
                       ...(strictCoEditAvailable
@@ -11849,25 +11878,29 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                         shortcut: '⌘⇧C',
                         run: handleOpenWordCount,
                       },
-                      {
-                        id: 'tools.dictionary',
-                        label: t('toolbar.dictionary'),
-                        path: t('toolbar.tools'),
-                        shortcut: '⌘⇧Y',
-                        run: handleOpenDictionary,
-                      },
-                      {
-                        id: 'tools.translate',
-                        label: t('toolbar.translate'),
-                        path: t('toolbar.tools'),
-                        run: handleOpenTranslate,
-                      },
-                      {
-                        id: 'tools.explore',
-                        label: t('toolbar.explore'),
-                        path: t('toolbar.tools'),
-                        run: handleOpenExplore,
-                      },
+                      ...(onlineLookupsEnabled
+                        ? [
+                            {
+                              id: 'tools.dictionary',
+                              label: t('toolbar.dictionary'),
+                              path: t('toolbar.tools'),
+                              shortcut: '⌘⇧Y',
+                              run: handleOpenDictionary,
+                            },
+                            {
+                              id: 'tools.translate',
+                              label: t('toolbar.translate'),
+                              path: t('toolbar.tools'),
+                              run: handleOpenTranslate,
+                            },
+                            {
+                              id: 'tools.explore',
+                              label: t('toolbar.explore'),
+                              path: t('toolbar.tools'),
+                              run: handleOpenExplore,
+                            },
+                          ]
+                        : []),
                       {
                         id: 'tools.citations',
                         label: t('toolbar.citations'),
@@ -11921,12 +11954,16 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                         run: handleToggleVersionHistory,
                       },
 
-                      {
-                        id: 'help.report',
-                        label: t('commandPalette.reportABug'),
-                        path: t('toolbar.help'),
-                        run: handleReportBug,
-                      },
+                      ...(reportIssueEnabled
+                        ? [
+                            {
+                              id: 'help.report',
+                              label: t('commandPalette.reportABug'),
+                              path: t('toolbar.help'),
+                              run: handleReportBug,
+                            },
+                          ]
+                        : []),
                       {
                         id: 'help.about',
                         label: t('toolbar.aboutCasualEditor'),

@@ -12,7 +12,14 @@
  * - TitleBarRight: right-aligned actions slot
  */
 
-import React, { useCallback, useEffect, useState, Children, isValidElement } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  Children,
+  isValidElement,
+} from 'react';
 import type { ReactNode } from 'react';
 import { MenuDropdown, MenuEntries, SubMenuItem } from './ui/MenuDropdown';
 import type { MenuEntry } from './ui/MenuDropdown';
@@ -27,6 +34,7 @@ import { useViewState } from './ViewStateContext';
 import type { FormattingAction } from './Toolbar';
 import { useTranslation } from '../i18n';
 import { openReportIssue } from './reportIssue';
+import { DisabledFeaturesContext } from './features';
 
 // ============================================================================
 // Default Doc Icon (shown when no Logo is provided)
@@ -270,6 +278,7 @@ function useIsNarrow(): boolean {
 
 export function MenuBar() {
   const { t } = useTranslation();
+  const reportIssueEnabled = !useContext(DisabledFeaturesContext).has('reportIssue');
   const ctx = useEditorToolbar();
   const {
     disabled = false,
@@ -1107,14 +1116,20 @@ export function MenuBar() {
           { type: 'separator' as const } as MenuEntry,
         ]
       : []),
-    {
-      icon: 'bug_report',
-      label: t('toolbar.reportIssue'),
-      onClick: () => (onReportBug ? onReportBug() : openReportIssue()),
-    } as MenuEntry,
+    ...(reportIssueEnabled
+      ? [
+          {
+            icon: 'bug_report',
+            label: t('toolbar.reportIssue'),
+            onClick: () => (onReportBug ? onReportBug() : openReportIssue()),
+          } as MenuEntry,
+        ]
+      : []),
     ...(onShowAbout
       ? [
-          { type: 'separator' as const } as MenuEntry,
+          // The separator sets About apart from Report issue; without that
+          // entry About is either first or already follows one.
+          ...(reportIssueEnabled ? [{ type: 'separator' as const } as MenuEntry] : []),
           {
             icon: 'info',
             label: t('toolbar.aboutCasualEditor'),
