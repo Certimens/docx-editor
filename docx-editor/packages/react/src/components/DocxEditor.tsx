@@ -263,7 +263,7 @@ import {
 import { getGrammarCheckerImpl, isGrammarEnabled, setGrammarEnabled } from '../lib/grammar/service';
 import { SpellSuggestionsMenu } from './SpellSuggestionsMenu';
 import { GrammarSuggestionsMenu } from './GrammarSuggestionsMenu';
-import { bootWriterController, useWriterState } from '../lib/writer/controller';
+import { bootWriterController, getWriterWorkerUrl, useWriterState } from '../lib/writer/controller';
 import { rewriteFragment, rewriteFragmentWith, sampleContext } from '../lib/writer/rewriteFragment';
 import {
   applyFragmentAsSuggestion,
@@ -3091,6 +3091,11 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
   const [showChatPanel, setShowChatPanel] = useState(false);
   const [showDocOpsPanel, setShowDocOpsPanel] = useState(false);
   useEffect(() => {
+    // The on-device writing assistant is opt-in: it exists only for a host
+    // that built the writer worker and registered it with
+    // `setWriterWorkerUrl()`. Without one there is nothing to boot — no
+    // device-capability probe, and no model restored from a previous session.
+    if (!getWriterWorkerUrl()) return;
     void bootWriterController();
   }, []);
 
@@ -3277,7 +3282,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       return;
     }
 
-    // Web: enabled if the effective transport doesn't require a user API key
+    // Web: off unless the host opted into AI — the `ai` prop (or its legacy
+    // global), or a transport of its own. A key left in localStorage by
+    // another deployment on the same origin is not an opt-in.
+    if (!docOpsEnabled && !docopsTransport) {
+      setAiEnabled(false);
+      return;
+    }
+    // Then: enabled if the effective transport doesn't require a user API key
     // (collab server holds one), or if the user has already saved a key for
     // the direct path.
     const effectiveTransport = docopsTransport ?? createDocOpsTransport();
@@ -3287,7 +3299,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       // Direct transport: check for a saved key (same storage key as DocOpsPanel).
       setAiEnabled(!!localStorage.getItem(API_KEY_STORAGE));
     }
-  }, [docopsTransport]);
+  }, [docopsTransport, docOpsEnabled]);
   useEffect(() => {
     const listener = (sel: SelectionState | null): void => {
       setHasTextSelection(!!sel?.hasSelection);
