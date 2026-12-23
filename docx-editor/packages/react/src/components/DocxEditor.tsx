@@ -66,16 +66,13 @@ import { VoiceTypingIndicator } from './ui/VoiceTypingIndicator';
 import { UnifiedSidebar } from './UnifiedSidebar';
 import { AgentPanel } from './AgentPanel';
 import { PanelRail } from './PanelRail';
-import {
-  DocOpsPanel,
-  DocsBridge,
-  isDocOpsEnabled,
-  createDocOpsTransport,
-  isDesktopShell,
-  callNativeText,
-  API_KEY_STORAGE,
-  type DocsBridgeActions,
-} from '../docops';
+// Imported from their own modules, not the `../docops` barrel: the barrel
+// also re-exports `DocOpsPanel`, and the panel is loaded on demand (below).
+import { DocsBridge, type DocsBridgeActions } from '../docops/bridge';
+import { isDocOpsEnabled } from '../docops/capability';
+import { createDocOpsTransport } from '../docops/transport';
+import { isDesktopShell, callNativeText } from '../docops/nativeLlm';
+import { API_KEY_STORAGE } from '../docops/storageKeys';
 import { withActionNotifier, type AiProp, type DocOpsAction } from '../docops/ai-prop';
 import { markdownToFragment } from '../lib/writer/markdownToFragment';
 import { AutosaveRestoreBanner } from './AutosaveRestoreBanner';
@@ -122,7 +119,7 @@ import {
   type FindResult,
 } from './dialogs/findReplaceUtils';
 import { useHyperlinkDialog, type HyperlinkData } from './dialogs/useHyperlinkDialog';
-import { EquationDialog, type EquationInsert } from './EquationDialog';
+import type { EquationInsert } from './EquationDialog';
 import type { ImagePositionData } from './dialogs/ImagePositionDialog';
 import type { BordersAndShadingValue } from './dialogs/BordersAndShadingDialog';
 import type { ImagePropertiesData } from './dialogs/ImagePropertiesDialog';
@@ -143,6 +140,32 @@ const trackedChangesActionBtnStyle: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
 };
+
+// AI surfaces. None of them renders until a host has opted in (`ai` prop,
+// a configured writer worker) and the user has asked for something, so they
+// — and the agent runtime, tool catalog and writer pipeline behind them —
+// stay out of the chunk every editor loads.
+const DocOpsPanel = lazy(() =>
+  import('../docops/DocOpsPanel').then((m) => ({ default: m.DocOpsPanel }))
+);
+const AISuggestionPanel = lazy(() =>
+  import('./AISuggestionPanel').then((m) => ({ default: m.AISuggestionPanel }))
+);
+const InlinePreviewPopover = lazy(() =>
+  import('./InlinePreviewPopover').then((m) => ({ default: m.InlinePreviewPopover }))
+);
+const SelectionAskAi = lazy(() =>
+  import('./SelectionAskAi').then((m) => ({ default: m.SelectionAskAi }))
+);
+// The writer pipeline (intent routing + its document tools) loads with the
+// first AI request rather than with the editor.
+const runPipeline: typeof import('../lib/writer/pipeline').runPipeline = async (...args) =>
+  (await import('../lib/writer/pipeline')).runPipeline(...args);
+// Insert → Equation is the only user of KaTeX; rendering equations already
+// in a document goes through native MathML and needs none of it.
+const EquationDialog = lazy(() =>
+  import('./EquationDialog').then((m) => ({ default: m.EquationDialog }))
+);
 
 const FindReplaceDialog = lazy(() => import('./dialogs/FindReplaceDialog'));
 const HyperlinkDialog = lazy(() => import('./dialogs/HyperlinkDialog'));
@@ -272,11 +295,6 @@ import {
   applyRewriteAsSuggestion,
 } from '../lib/writer/applyAsSuggestion';
 import { stripModelPreamble } from '../lib/writer/stripPreamble';
-import { AISuggestionPanel } from './AISuggestionPanel';
-import { ChatPanel } from './ChatPanel';
-import { InlinePreviewPopover } from './InlinePreviewPopover';
-import { SelectionAskAi } from './SelectionAskAi';
-import { runPipeline } from '../lib/writer/pipeline';
 // WriterStatusPill is built and exported; rendering it inside
 // `TitleBarRight` is queued for P2 along with the active-feature
 // integrations so the chip appears next to the save indicator only
@@ -9618,7 +9636,6 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
   // render with `false &&` gates that would also break TS narrowing.
   void [
     AISuggestionPanel,
-    ChatPanel,
     WritingAssistantSheet,
     applyMarkdownAsSuggestion,
     stripModelPreamble,
@@ -10691,55 +10708,57 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                       doc area shifts by a uniform amount regardless of
                       which panel the user opens. */}
                     {aiSuggestion && (
-                      <AISuggestionPanel
-                        mode={aiSuggestion.mode}
-                        original={aiSuggestion.original}
-                        suggestion={aiSuggestion.suggestion}
-                        inferenceMs={aiSuggestion.inferenceMs}
-                        onAccept={handleAiAccept}
-                        onReject={handleAiReject}
-                        onCancel={handleAiCancel}
-                        onRetry={handleAiRetry}
-                        tones={
-                          aiSuggestion.mode === 'rewrite'
-                            ? [
-                                {
-                                  id: 'polish',
-                                  label: t('aiToneOptions.polish'),
-                                  active: aiSuggestion.tone === 'polish',
-                                },
-                                {
-                                  id: 'concise',
-                                  label: t('aiToneOptions.concise'),
-                                  active: aiSuggestion.tone === 'concise',
-                                },
-                                {
-                                  id: 'formal',
-                                  label: t('aiToneOptions.formal'),
-                                  active: aiSuggestion.tone === 'formal',
-                                },
-                                {
-                                  id: 'casual',
-                                  label: t('aiToneOptions.casual'),
-                                  active: aiSuggestion.tone === 'casual',
-                                },
-                                {
-                                  id: 'shorter',
-                                  label: t('aiToneOptions.shorter'),
-                                  active: aiSuggestion.tone === 'shorter',
-                                },
-                                {
-                                  id: 'longer',
-                                  label: t('aiToneOptions.longer'),
-                                  active: aiSuggestion.tone === 'longer',
-                                },
-                              ]
-                            : undefined
-                        }
-                        onTone={handleAiTone}
-                        busy={aiSuggestion.busy}
-                        error={aiSuggestion.error}
-                      />
+                      <Suspense fallback={null}>
+                        <AISuggestionPanel
+                          mode={aiSuggestion.mode}
+                          original={aiSuggestion.original}
+                          suggestion={aiSuggestion.suggestion}
+                          inferenceMs={aiSuggestion.inferenceMs}
+                          onAccept={handleAiAccept}
+                          onReject={handleAiReject}
+                          onCancel={handleAiCancel}
+                          onRetry={handleAiRetry}
+                          tones={
+                            aiSuggestion.mode === 'rewrite'
+                              ? [
+                                  {
+                                    id: 'polish',
+                                    label: t('aiToneOptions.polish'),
+                                    active: aiSuggestion.tone === 'polish',
+                                  },
+                                  {
+                                    id: 'concise',
+                                    label: t('aiToneOptions.concise'),
+                                    active: aiSuggestion.tone === 'concise',
+                                  },
+                                  {
+                                    id: 'formal',
+                                    label: t('aiToneOptions.formal'),
+                                    active: aiSuggestion.tone === 'formal',
+                                  },
+                                  {
+                                    id: 'casual',
+                                    label: t('aiToneOptions.casual'),
+                                    active: aiSuggestion.tone === 'casual',
+                                  },
+                                  {
+                                    id: 'shorter',
+                                    label: t('aiToneOptions.shorter'),
+                                    active: aiSuggestion.tone === 'shorter',
+                                  },
+                                  {
+                                    id: 'longer',
+                                    label: t('aiToneOptions.longer'),
+                                    active: aiSuggestion.tone === 'longer',
+                                  },
+                                ]
+                              : undefined
+                          }
+                          onTone={handleAiTone}
+                          busy={aiSuggestion.busy}
+                          error={aiSuggestion.error}
+                        />
+                      </Suspense>
                     )}
 
                     {/* DocOps AI panel — unlocked via the `ai` SDK prop (or the
@@ -10747,12 +10766,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                       Uses the Anthropic API directly (user-supplied key) with the
                       JSON DocOps IR tool catalog. No WebLLM, no server inference. */}
                     {showDocOpsPanel && docOpsEnabled && notifyingBridge && (
-                      <DocOpsPanel
-                        bridge={notifyingBridge}
-                        onClose={() => openRightPanel('none')}
-                        transport={docOpsTransport ?? createDocOpsTransport()}
-                        maxToolRounds={docopsMaxToolRounds}
-                      />
+                      <Suspense fallback={null}>
+                        <DocOpsPanel
+                          bridge={notifyingBridge}
+                          onClose={() => openRightPanel('none')}
+                          transport={docOpsTransport ?? createDocOpsTransport()}
+                          maxToolRounds={docopsMaxToolRounds}
+                        />
+                      </Suspense>
                     )}
 
                     {/* Right-edge PanelRail (X7) — always-visible activity bar
@@ -10924,116 +10945,116 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                 research §3 + §1, AI output never enters the doc body
                 without explicit accept. */}
               {activeProposal && (
-                <InlinePreviewPopover
-                  proposal={activeProposal}
-                  getView={() => getActiveEditorView() ?? null}
-                  onReplace={() => {
-                    const view = getActiveEditorView();
-                    if (!view || !activeProposal.replaceRange) {
-                      setActiveProposal(null);
-                      return;
-                    }
-                    const { from, to } = activeProposal.replaceRange;
-                    if (activeProposal.asTrackedChange) {
-                      // Same tracked-change path the AISuggestionPanel
-                      // uses — original range becomes a `deletion` mark
-                      // (red strikethrough) and the new fragment lands
-                      // after `to` with `insertion` marks (green
-                      // underline). User accepts/rejects via the doc-
-                      // body review bar.
-                      applyRewriteAsSuggestion({
-                        view,
-                        from,
-                        to,
-                        replacement: activeProposal.fragment,
-                      });
-                    } else {
-                      const tr = view.state.tr.replaceWith(from, to, activeProposal.fragment);
-                      view.dispatch(tr);
-                    }
-                    view.focus();
-                    setActiveProposal(null);
-                  }}
-                  onInsertBelow={() => {
-                    const view = getActiveEditorView();
-                    if (!view) {
-                      setActiveProposal(null);
-                      return;
-                    }
-                    // Walk up to the nearest block boundary so the
-                    // fragment lands as a sibling, not inside an inline.
-                    const { $from } = view.state.selection;
-                    let insertPos = $from.pos;
-                    for (let d = $from.depth; d > 0; d--) {
-                      const node = $from.node(d);
-                      if (node.type.name === 'paragraph' || node.type.name === 'table') {
-                        insertPos = $from.after(d);
-                        break;
+                <Suspense fallback={null}>
+                  <InlinePreviewPopover
+                    proposal={activeProposal}
+                    getView={() => getActiveEditorView() ?? null}
+                    onReplace={() => {
+                      const view = getActiveEditorView();
+                      if (!view || !activeProposal.replaceRange) {
+                        setActiveProposal(null);
+                        return;
                       }
-                    }
-                    if (activeProposal.asTrackedChange) {
-                      applyFragmentAsSuggestion({
-                        view,
-                        at: insertPos,
-                        fragment: activeProposal.fragment,
-                      });
-                    } else {
-                      const tr = view.state.tr.insert(insertPos, activeProposal.fragment);
-                      view.dispatch(tr);
-                    }
-                    view.focus();
-                    setActiveProposal(null);
-                  }}
-                  busy={proposalBusy}
-                  onTryAgain={(refinePrompt) => {
-                    const view = getActiveEditorView();
-                    if (!view) return;
-                    const schema = view.state.schema;
-                    // Combine the original prompt with the refine
-                    // instruction. The classifier re-routes to the same
-                    // intent because the original intent verb is still
-                    // first; the refine line tunes the result.
-                    const combined = lastProposalPrompt
-                      ? `${lastProposalPrompt}\n\nRefine: ${refinePrompt}`
-                      : refinePrompt;
-                    setProposalBusy(true);
-                    void runPipeline(
-                      {
-                        message: combined,
-                        includeDocContext: true,
-                        includeSelection: !!activeProposal.replaceRange,
-                      },
-                      {
-                        getDocText: () =>
-                          view.state.doc.textBetween(0, view.state.doc.content.size, '\n', '\n'),
-                        getSelectionText: () => {
-                          const { from, to } = view.state.selection;
-                          if (from === to) return '';
-                          return view.state.doc.textBetween(from, to, '\n', ' ');
-                        },
-                        getView: () => view,
-                        schema,
+                      const { from, to } = activeProposal.replaceRange;
+                      if (activeProposal.asTrackedChange) {
+                        // Same tracked-change path the AISuggestionPanel
+                        // uses — original range becomes a `deletion` mark
+                        // (red strikethrough) and the new fragment lands
+                        // after `to` with `insertion` marks (green
+                        // underline). User accepts/rejects via the doc-
+                        // body review bar.
+                        applyRewriteAsSuggestion({
+                          view,
+                          from,
+                          to,
+                          replacement: activeProposal.fragment,
+                        });
+                      } else {
+                        const tr = view.state.tr.replaceWith(from, to, activeProposal.fragment);
+                        view.dispatch(tr);
                       }
-                    )
-                      .then((result) => {
-                        if (result.kind === 'proposal') {
-                          setActiveProposal(result);
-                          setLastProposalPrompt(combined);
-                        } else if (result.kind === 'chat') {
-                          toast.message(result.text);
-                        } else {
-                          toast.error(result.message);
+                      view.focus();
+                      setActiveProposal(null);
+                    }}
+                    onInsertBelow={() => {
+                      const view = getActiveEditorView();
+                      if (!view) {
+                        setActiveProposal(null);
+                        return;
+                      }
+                      // Walk up to the nearest block boundary so the
+                      // fragment lands as a sibling, not inside an inline.
+                      const { $from } = view.state.selection;
+                      let insertPos = $from.pos;
+                      for (let d = $from.depth; d > 0; d--) {
+                        const node = $from.node(d);
+                        if (node.type.name === 'paragraph' || node.type.name === 'table') {
+                          insertPos = $from.after(d);
+                          break;
                         }
-                      })
-                      .catch((err) => {
-                        toast.error(
-                          t('toast.refineFailed', { message: (err as Error).message })
-                        );
-                      })
-                      .finally(() => setProposalBusy(false));
-                  }}
-                  onDiscard={() => setActiveProposal(null)}
-                />
+                      }
+                      if (activeProposal.asTrackedChange) {
+                        applyFragmentAsSuggestion({
+                          view,
+                          at: insertPos,
+                          fragment: activeProposal.fragment,
+                        });
+                      } else {
+                        const tr = view.state.tr.insert(insertPos, activeProposal.fragment);
+                        view.dispatch(tr);
+                      }
+                      view.focus();
+                      setActiveProposal(null);
+                    }}
+                    busy={proposalBusy}
+                    onTryAgain={(refinePrompt) => {
+                      const view = getActiveEditorView();
+                      if (!view) return;
+                      const schema = view.state.schema;
+                      // Combine the original prompt with the refine
+                      // instruction. The classifier re-routes to the same
+                      // intent because the original intent verb is still
+                      // first; the refine line tunes the result.
+                      const combined = lastProposalPrompt
+                        ? `${lastProposalPrompt}\n\nRefine: ${refinePrompt}`
+                        : refinePrompt;
+                      setProposalBusy(true);
+                      void runPipeline(
+                        {
+                          message: combined,
+                          includeDocContext: true,
+                          includeSelection: !!activeProposal.replaceRange,
+                        },
+                        {
+                          getDocText: () =>
+                            view.state.doc.textBetween(0, view.state.doc.content.size, '\n', '\n'),
+                          getSelectionText: () => {
+                            const { from, to } = view.state.selection;
+                            if (from === to) return '';
+                            return view.state.doc.textBetween(from, to, '\n', ' ');
+                          },
+                          getView: () => view,
+                          schema,
+                        }
+                      )
+                        .then((result) => {
+                          if (result.kind === 'proposal') {
+                            setActiveProposal(result);
+                            setLastProposalPrompt(combined);
+                          } else if (result.kind === 'chat') {
+                            toast.message(result.text);
+                          } else {
+                            toast.error(result.message);
+                          }
+                        })
+                        .catch((err) => {
+                          toast.error(t('toast.refineFailed', { message: (err as Error).message }));
+                        })
+                        .finally(() => setProposalBusy(false));
+                    }}
+                    onDiscard={() => setActiveProposal(null)}
+                  />
+                </Suspense>
               )}
 
               {/* Selection-anchored Ask AI — Notion / Word Rewrite
@@ -11043,98 +11064,108 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
                 with the user's free-form prompt; the resulting
                 proposal goes into the inline preview popover (same
                 surface as chat-driven proposals). */}
-              <SelectionAskAi
-                isOpen={hasTextSelection && aiEnabled && !aiSuggestion && !showDocOpsPanel}
-                getView={() => getActiveEditorView() ?? null}
-                busy={askAiBusy}
-                onDismiss={() => setHasTextSelection(false)}
-                onSubmit={(promptText, capturedSelectionText) => {
-                  const view = getActiveEditorView();
-                  if (!view) return;
-                  const schema = view.state.schema;
+              {aiEnabled && (
+                <Suspense fallback={null}>
+                  <SelectionAskAi
+                    isOpen={hasTextSelection && aiEnabled && !aiSuggestion && !showDocOpsPanel}
+                    getView={() => getActiveEditorView() ?? null}
+                    busy={askAiBusy}
+                    onDismiss={() => setHasTextSelection(false)}
+                    onSubmit={(promptText, capturedSelectionText) => {
+                      const view = getActiveEditorView();
+                      if (!view) return;
+                      const schema = view.state.schema;
 
-                  // Desktop: the WebLLM pipeline is unavailable. Route the
-                  // free-form instruction to the native model and surface the
-                  // result as an accept/reject suggestion over the selection.
-                  if (isDesktopShell()) {
-                    const { from, to } = view.state.selection;
-                    const selText =
-                      capturedSelectionText ||
-                      (from !== to ? view.state.doc.textBetween(from, to, '\n', ' ') : '');
-                    setAskAiBusy(true);
-                    const system =
-                      'You are a writing assistant inside a document editor. The user selected some text and gave an instruction. Apply the instruction to the selected text and return ONLY the resulting replacement text — no preamble, no quotation marks, no commentary.';
-                    const userMsg = `Instruction: ${promptText}\n\nSelected text:\n${selText}`;
-                    void callNativeText(system, userMsg, { maxTokens: 1024 })
-                      .then((raw) => {
-                        const text = stripModelPreamble(raw).trim();
-                        if (!text) {
-                          toast.error(t('toast.aiEmptyResponse'));
-                          return;
-                        }
-                        aiFragmentRef.current = markdownToFragment(text, schema);
-                        setAiSuggestion({
-                          mode: 'rewrite',
-                          from,
-                          to,
-                          original: selText,
-                          suggestion: text,
-                          inferenceMs: null,
-                          tone: 'polish',
-                          busy: false,
-                          error: null,
-                        });
-                      })
-                      .catch((err) => toast.error(t('toast.aiRequestFailed', { message: (err as Error).message })))
-                      .finally(() => setAskAiBusy(false));
-                    return;
-                  }
-
-                  setAskAiBusy(true);
-                  void runPipeline(
-                    {
-                      message: promptText,
-                      includeDocContext: false,
-                      includeSelection: true,
-                    },
-                    {
-                      getDocText: () =>
-                        view.state.doc.textBetween(0, view.state.doc.content.size, '\n', '\n'),
-                      // Prefer the snapshot taken when the pill opened —
-                      // by submit time the textarea has focus and the
-                      // editor's selection may be collapsed (or look
-                      // like it is). Falls back to a live read for any
-                      // code path that didn't capture.
-                      getSelectionText: () => {
-                        if (capturedSelectionText) return capturedSelectionText;
+                      // Desktop: the WebLLM pipeline is unavailable. Route the
+                      // free-form instruction to the native model and surface the
+                      // result as an accept/reject suggestion over the selection.
+                      if (isDesktopShell()) {
                         const { from, to } = view.state.selection;
-                        if (from === to) return '';
-                        return view.state.doc.textBetween(from, to, '\n', ' ');
-                      },
-                      getView: () => view,
-                      schema,
-                    }
-                  )
-                    .then((result) => {
-                      if (result.kind === 'proposal') {
-                        setActiveProposal(result);
-                        setLastProposalPrompt(promptText);
-                      } else if (result.kind === 'chat') {
-                        // Surface short chat replies as a toast — the
-                        // user invoked from selection, not from chat, so
-                        // routing back into the chat history would be
-                        // jarring.
-                        toast.message(result.text);
-                      } else {
-                        toast.error(result.message);
+                        const selText =
+                          capturedSelectionText ||
+                          (from !== to ? view.state.doc.textBetween(from, to, '\n', ' ') : '');
+                        setAskAiBusy(true);
+                        const system =
+                          'You are a writing assistant inside a document editor. The user selected some text and gave an instruction. Apply the instruction to the selected text and return ONLY the resulting replacement text — no preamble, no quotation marks, no commentary.';
+                        const userMsg = `Instruction: ${promptText}\n\nSelected text:\n${selText}`;
+                        void callNativeText(system, userMsg, { maxTokens: 1024 })
+                          .then((raw) => {
+                            const text = stripModelPreamble(raw).trim();
+                            if (!text) {
+                              toast.error(t('toast.aiEmptyResponse'));
+                              return;
+                            }
+                            aiFragmentRef.current = markdownToFragment(text, schema);
+                            setAiSuggestion({
+                              mode: 'rewrite',
+                              from,
+                              to,
+                              original: selText,
+                              suggestion: text,
+                              inferenceMs: null,
+                              tone: 'polish',
+                              busy: false,
+                              error: null,
+                            });
+                          })
+                          .catch((err) =>
+                            toast.error(
+                              t('toast.aiRequestFailed', { message: (err as Error).message })
+                            )
+                          )
+                          .finally(() => setAskAiBusy(false));
+                        return;
                       }
-                    })
-                    .catch((err) => {
-                      toast.error(t('toast.aiRequestFailed', { message: (err as Error).message }));
-                    })
-                    .finally(() => setAskAiBusy(false));
-                }}
-              />
+
+                      setAskAiBusy(true);
+                      void runPipeline(
+                        {
+                          message: promptText,
+                          includeDocContext: false,
+                          includeSelection: true,
+                        },
+                        {
+                          getDocText: () =>
+                            view.state.doc.textBetween(0, view.state.doc.content.size, '\n', '\n'),
+                          // Prefer the snapshot taken when the pill opened —
+                          // by submit time the textarea has focus and the
+                          // editor's selection may be collapsed (or look
+                          // like it is). Falls back to a live read for any
+                          // code path that didn't capture.
+                          getSelectionText: () => {
+                            if (capturedSelectionText) return capturedSelectionText;
+                            const { from, to } = view.state.selection;
+                            if (from === to) return '';
+                            return view.state.doc.textBetween(from, to, '\n', ' ');
+                          },
+                          getView: () => view,
+                          schema,
+                        }
+                      )
+                        .then((result) => {
+                          if (result.kind === 'proposal') {
+                            setActiveProposal(result);
+                            setLastProposalPrompt(promptText);
+                          } else if (result.kind === 'chat') {
+                            // Surface short chat replies as a toast — the
+                            // user invoked from selection, not from chat, so
+                            // routing back into the chat history would be
+                            // jarring.
+                            toast.message(result.text);
+                          } else {
+                            toast.error(result.message);
+                          }
+                        })
+                        .catch((err) => {
+                          toast.error(
+                            t('toast.aiRequestFailed', { message: (err as Error).message })
+                          );
+                        })
+                        .finally(() => setAskAiBusy(false));
+                    }}
+                  />
+                </Suspense>
+              )}
 
               {/* @-mention popover */}
               <MentionPopover
