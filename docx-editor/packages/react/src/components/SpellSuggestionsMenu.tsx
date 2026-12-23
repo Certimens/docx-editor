@@ -15,6 +15,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Z_INDEX } from '../styles/zIndex';
+import { useTranslation } from '../i18n';
 
 export interface SpellSuggestionsMenuProps {
   isOpen: boolean;
@@ -82,6 +83,7 @@ export function SpellSuggestionsMenu({
   onAddToDictionary,
   onClose,
 }: SpellSuggestionsMenuProps) {
+  const { t } = useTranslation();
   const menuRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState(0);
 
@@ -165,14 +167,16 @@ export function SpellSuggestionsMenu({
     <div
       ref={menuRef}
       role="menu"
-      aria-label="Spell-check suggestions"
+      aria-label={t('editor.spelling.suggestionsAriaLabel')}
       data-testid="spell-suggestions-menu"
       style={getStyle()}
       onContextMenu={(e) => e.preventDefault()}
     >
       <div style={headerStyle}>“{word}”</div>
       {suggestions.length === 0 && (
-        <div style={{ ...itemStyle, color: 'var(--doc-text-subtle, #6b7280)' }}>No suggestions</div>
+        <div style={{ ...itemStyle, color: 'var(--doc-text-subtle, #6b7280)' }}>
+          {t('editor.spelling.noSuggestions')}
+        </div>
       )}
       {suggestions.map((s, idx) => (
         <button
@@ -202,7 +206,7 @@ export function SpellSuggestionsMenu({
         }}
         data-testid="spell-ignore"
       >
-        Ignore
+        {t('editor.spelling.ignore')}
       </button>
       <button
         type="button"
@@ -215,7 +219,7 @@ export function SpellSuggestionsMenu({
         }}
         data-testid="spell-add-to-dictionary"
       >
-        Add to dictionary
+        {t('editor.spelling.addToDictionary')}
       </button>
     </div>
   );

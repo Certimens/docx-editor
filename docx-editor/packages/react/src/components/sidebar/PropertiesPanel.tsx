@@ -20,6 +20,7 @@ import type { ReactNode } from 'react';
 import { RightDockPanel } from '../RightDockPanel';
 import { MaterialSymbol } from '../ui/Icons';
 import { PanelState } from '../ui/PanelState';
+import { useTranslation } from '../../i18n';
 
 export type PropertiesTargetKind = 'image' | 'table' | 'shape' | 'textbox';
 
@@ -33,9 +34,10 @@ export interface PropertiesPanelProps {
 }
 
 export function PropertiesPanel({ kind, onClose, children }: PropertiesPanelProps) {
+  const { t } = useTranslation();
   return (
     <RightDockPanel
-      title="Format"
+      title={t('editor.formatPanel.title')}
       icon={<MaterialSymbol name="tune" size={18} />}
       testId="properties-panel"
       ariaLabel="Format properties"

@@ -10,10 +10,11 @@
  * presentation layer, not a new command path.
  */
 import { useEffect, useState, type CSSProperties } from 'react';
+import { useTranslation, type TranslationKey } from '../../i18n';
 
 interface WrapOption {
   value: string;
-  label: string;
+  labelKey: TranslationKey;
   /** 24×24 icon path describing the wrap mode. */
   icon: JSX.Element;
 }
@@ -23,7 +24,7 @@ interface WrapOption {
 const WRAP_OPTIONS: WrapOption[] = [
   {
     value: 'inline',
-    label: 'In line',
+    labelKey: 'editor.formatPanel.wrapInline',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="3" y="9" width="6" height="6" rx="1" fill="currentColor" />
@@ -38,7 +39,7 @@ const WRAP_OPTIONS: WrapOption[] = [
   },
   {
     value: 'squareLeft',
-    label: 'Wrap left',
+    labelKey: 'editor.formatPanel.wrapLeft',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="3" y="6" width="8" height="8" rx="1" fill="currentColor" />
@@ -53,7 +54,7 @@ const WRAP_OPTIONS: WrapOption[] = [
   },
   {
     value: 'squareRight',
-    label: 'Wrap right',
+    labelKey: 'editor.formatPanel.wrapRight',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="13" y="6" width="8" height="8" rx="1" fill="currentColor" />
@@ -68,7 +69,7 @@ const WRAP_OPTIONS: WrapOption[] = [
   },
   {
     value: 'behind',
-    label: 'Behind text',
+    labelKey: 'editor.formatPanel.wrapBehind',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="7" y="6" width="10" height="10" rx="1" fill="currentColor" opacity="0.35" />
@@ -83,7 +84,7 @@ const WRAP_OPTIONS: WrapOption[] = [
   },
   {
     value: 'inFront',
-    label: 'In front',
+    labelKey: 'editor.formatPanel.wrapInFront',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
@@ -99,7 +100,7 @@ const WRAP_OPTIONS: WrapOption[] = [
   },
   {
     value: 'topAndBottom',
-    label: 'Top & bottom',
+    labelKey: 'editor.formatPanel.wrapTopAndBottom',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M3 5h18M3 8h18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -205,17 +206,18 @@ export interface ImagePropertiesSectionProps {
 // Distance-from-text only applies to text-wrapping floats.
 const WRAPS_TEXT = new Set(['squareLeft', 'squareRight', 'topAndBottom']);
 
-const BORDER_PRESETS: { label: string; width: number | null }[] = [
-  { label: 'None', width: null },
-  { label: 'Thin', width: 1 },
-  { label: 'Medium', width: 2 },
-  { label: 'Thick', width: 4 },
+// `id` names the preset in its data-testid; the visible label is translated.
+const BORDER_PRESETS: { id: string; labelKey: TranslationKey; width: number | null }[] = [
+  { id: 'none', labelKey: 'editor.formatPanel.widthNone', width: null },
+  { id: 'thin', labelKey: 'editor.formatPanel.widthThin', width: 1 },
+  { id: 'medium', labelKey: 'editor.formatPanel.widthMedium', width: 2 },
+  { id: 'thick', labelKey: 'editor.formatPanel.widthThick', width: 4 },
 ];
 
-const ARRANGE: { action: ImageTransform; label: string; icon: JSX.Element }[] = [
+const ARRANGE: { action: ImageTransform; labelKey: TranslationKey; icon: JSX.Element }[] = [
   {
     action: 'rotateCCW',
-    label: 'Rotate left',
+    labelKey: 'editor.formatPanel.rotateLeft',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M7.11 8.53 5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z" />
@@ -224,7 +226,7 @@ const ARRANGE: { action: ImageTransform; label: string; icon: JSX.Element }[] = 
   },
   {
     action: 'rotateCW',
-    label: 'Rotate right',
+    labelKey: 'editor.formatPanel.rotateRight',
     icon: (
       <svg
         width="18"
@@ -240,7 +242,7 @@ const ARRANGE: { action: ImageTransform; label: string; icon: JSX.Element }[] = 
   },
   {
     action: 'flipH',
-    label: 'Flip horizontal',
+    labelKey: 'editor.formatPanel.flipHorizontal',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 3v18" stroke="currentColor" strokeWidth="1.6" strokeDasharray="2 2" />
@@ -250,7 +252,7 @@ const ARRANGE: { action: ImageTransform; label: string; icon: JSX.Element }[] = 
   },
   {
     action: 'flipV',
-    label: 'Flip vertical',
+    labelKey: 'editor.formatPanel.flipVertical',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M3 12h18" stroke="currentColor" strokeWidth="1.6" strokeDasharray="2 2" />
@@ -291,6 +293,7 @@ export function ImagePropertiesSection({
   distRight,
   onSetDist,
 }: ImagePropertiesSectionProps) {
+  const { t } = useTranslation();
   // Local, editable copies so typing doesn't fight the live node attrs. They
   // re-sync whenever the selected image (its size) changes underneath.
   const [w, setW] = useState<string>(width != null ? String(Math.round(width)) : '');
@@ -335,18 +338,19 @@ export function ImagePropertiesSection({
 
   return (
     <div data-testid="properties-image-section">
-      <div style={GROUP_HEADER}>Text wrapping</div>
-      <div style={TILE_GRID} role="group" aria-label="Text wrapping">
+      <div style={GROUP_HEADER}>{t('editor.formatPanel.textWrapping')}</div>
+      <div style={TILE_GRID} role="group" aria-label={t('editor.formatPanel.textWrapping')}>
         {WRAP_OPTIONS.map((o) => {
           const active = wrapType === o.value;
+          const label = t(o.labelKey);
           return (
             <button
               key={o.value}
               type="button"
               role="menuitemradio"
               aria-checked={active}
-              aria-label={o.label}
-              title={o.label}
+              aria-label={label}
+              title={label}
               style={tile(active)}
               data-testid={`properties-wrap-${o.value}`}
               onMouseDown={(e) => {
@@ -355,7 +359,7 @@ export function ImagePropertiesSection({
               }}
             >
               {o.icon}
-              <span>{o.label}</span>
+              <span>{label}</span>
             </button>
           );
         })}
@@ -363,7 +367,7 @@ export function ImagePropertiesSection({
 
       {onSetSize && (width != null || height != null) && (
         <>
-          <div style={GROUP_HEADER}>Size</div>
+          <div style={GROUP_HEADER}>{t('editor.formatPanel.size')}</div>
           <div style={SIZE_ROW} data-testid="properties-image-size">
             <label style={sizeLabel}>
               W
@@ -417,7 +421,7 @@ export function ImagePropertiesSection({
 
       {onSetDist && WRAPS_TEXT.has(wrapType) && (
         <>
-          <div style={GROUP_HEADER}>Distance from text</div>
+          <div style={GROUP_HEADER}>{t('editor.formatPanel.distance')}</div>
           <div
             style={{
               display: 'grid',
@@ -463,18 +467,18 @@ export function ImagePropertiesSection({
 
       {onTransform && (
         <>
-          <div style={GROUP_HEADER}>Arrange</div>
+          <div style={GROUP_HEADER}>{t('editor.formatPanel.arrange')}</div>
           <div
             style={{ display: 'flex', gap: 6, padding: '0 16px 4px' }}
             role="group"
-            aria-label="Arrange"
+            aria-label={t('editor.formatPanel.arrange')}
           >
             {ARRANGE.map((a) => (
               <button
                 key={a.action}
                 type="button"
-                title={a.label}
-                aria-label={a.label}
+                title={t(a.labelKey)}
+                aria-label={t(a.labelKey)}
                 style={arrangeBtn}
                 data-testid={`properties-image-${a.action}`}
                 onMouseDown={(e) => {
@@ -491,17 +495,17 @@ export function ImagePropertiesSection({
 
       {onSetBorder && (
         <>
-          <div style={GROUP_HEADER}>Border</div>
+          <div style={GROUP_HEADER}>{t('editor.formatPanel.border')}</div>
           <div
             style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 16px 6px' }}
             role="group"
-            aria-label="Border width"
+            aria-label={t('editor.formatPanel.borderWidth')}
           >
             {BORDER_PRESETS.map((b) => {
               const active = (borderWidth ?? null) === b.width;
               return (
                 <button
-                  key={b.label}
+                  key={b.id}
                   type="button"
                   style={{
                     ...arrangeBtn,
@@ -514,7 +518,7 @@ export function ImagePropertiesSection({
                       ? 'var(--doc-primary, #1a73e8)'
                       : 'var(--doc-border, #dadce0)',
                   }}
-                  data-testid={`properties-image-border-${b.label.toLowerCase()}`}
+                  data-testid={`properties-image-border-${b.id}`}
                   onMouseDown={(e) => {
                     e.preventDefault();
                     onSetBorder(
@@ -524,13 +528,13 @@ export function ImagePropertiesSection({
                     );
                   }}
                 >
-                  {b.label}
+                  {t(b.labelKey)}
                 </button>
               );
             })}
           </div>
           <label style={{ ...SIZE_ROW, ...sizeLabel, paddingBottom: 14 }}>
-            Color
+            {t('editor.formatPanel.color')}
             <input
               type="color"
               value={color}
@@ -557,12 +561,12 @@ export function ImagePropertiesSection({
 
       {onSetAlt && (
         <>
-          <div style={GROUP_HEADER}>Alt text</div>
+          <div style={GROUP_HEADER}>{t('editor.formatPanel.altText')}</div>
           <div style={{ padding: '0 16px 16px' }}>
             <textarea
               value={altText}
               data-testid="properties-image-alt"
-              placeholder="Describe this image"
+              placeholder={t('editor.formatPanel.altTextPlaceholder')}
               rows={2}
               style={{
                 width: '100%',

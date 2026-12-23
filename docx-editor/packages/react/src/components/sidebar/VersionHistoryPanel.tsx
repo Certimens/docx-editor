@@ -31,6 +31,7 @@ import {
   renameVersion,
   type VersionSnapshot,
 } from '../../version-history/store';
+import { useTranslation, type TranslationKey } from '../../i18n';
 
 export interface VersionHistoryPanelProps {
   /** Active document id — drives the per-doc version timeline. When null,
@@ -255,17 +256,19 @@ const CURRENT_ROW_STYLE: CSSProperties = {
 
 const DIFF_TRUNCATE_LIMIT = 50_000; // chars per side — safety for huge docs
 
-function relativeTime(time: number, now: number): string {
+type Translate = (key: TranslationKey, vars?: Record<string, string | number>) => string;
+
+function relativeTime(time: number, now: number, t: Translate): string {
   const diff = Math.max(0, now - time);
   const s = Math.round(diff / 1000);
-  if (s < 5) return 'just now';
-  if (s < 60) return `${s}s ago`;
+  if (s < 5) return t('editor.versionHistory.justNow');
+  if (s < 60) return t('editor.versionHistory.secondsAgo', { count: s });
   const m = Math.round(s / 60);
-  if (m < 60) return `${m}m ago`;
+  if (m < 60) return t('editor.versionHistory.minutesAgo', { count: m });
   const h = Math.round(m / 60);
-  if (h < 24) return `${h}h ago`;
+  if (h < 24) return t('editor.versionHistory.hoursAgo', { count: h });
   const d = Math.round(h / 24);
-  return `${d}d ago`;
+  return t('editor.versionHistory.daysAgo', { count: d });
 }
 
 export function VersionHistoryPanel({
@@ -280,6 +283,7 @@ export function VersionHistoryPanel({
   serverBackend,
   onRestoreServerVersion,
 }: VersionHistoryPanelProps) {
+  const { t } = useTranslation();
   // Render via the shared RightDockPanel shell so every right-edge
   // panel inherits the same width, header chrome, slide-in motion,
   // and close-X affordance. The tab strip + tab body live in
@@ -296,8 +300,7 @@ export function VersionHistoryPanel({
           automatically — there's no manual "create version" step; the
           optional "Save version…" action only NAMES the current one. */}
       <div style={TAB_CAPTION_STYLE} data-testid="version-history-caption">
-        Versions save automatically as you edit — on save and about every 10 minutes. Open one to
-        preview or restore it.
+        {t('editor.versionHistory.hint')}
       </div>
       <VersionsTab
         docId={docId}
@@ -343,6 +346,7 @@ function VersionsTab({
   serverBackend?: ServerVersionBackend;
   onRestoreServerVersion?: (version: number) => void;
 }) {
+  const { t } = useTranslation();
   const list = useLiveVersionList(docId, serverBackend);
   // "Only named versions" filter (Google-Docs pattern) — narrows the
   // list to manual milestones. Diffs still compare against the true
@@ -371,12 +375,15 @@ function VersionsTab({
 
   const handleSaveVersion = useCallback(async () => {
     if (!saveNamedVersion) return;
-    const raw = await promptModal({ title: 'Name this version', confirmLabel: 'Save' });
+    const raw = await promptModal({
+      title: t('editor.versionHistory.nameThis'),
+      confirmLabel: 'Save',
+    });
     if (raw == null) return;
     const trimmed = raw.trim();
     if (!trimmed) return;
     await saveNamedVersion(trimmed);
-  }, [saveNamedVersion]);
+  }, [saveNamedVersion, t]);
 
   const handleRestore = useCallback(
     async (snap: VersionSnapshot) => {
@@ -394,31 +401,37 @@ function VersionsTab({
     [onRestoreSnapshot, onRestoreServerVersion]
   );
 
-  const handleRename = useCallback(async (snap: VersionSnapshot) => {
-    if (snap.serverVersion != null || snap.id == null) return; // server versions are host-owned
-    const next = await promptModal({
-      title: 'Rename version',
-      defaultValue: snap.name,
-      confirmLabel: 'Rename',
-    });
-    if (next == null) return;
-    const trimmed = next.trim();
-    if (!trimmed || trimmed === snap.name) return;
-    await renameVersion(snap.id, trimmed);
-  }, []);
+  const handleRename = useCallback(
+    async (snap: VersionSnapshot) => {
+      if (snap.serverVersion != null || snap.id == null) return; // server versions are host-owned
+      const next = await promptModal({
+        title: t('editor.versionHistory.renameTitle'),
+        defaultValue: snap.name,
+        confirmLabel: 'Rename',
+      });
+      if (next == null) return;
+      const trimmed = next.trim();
+      if (!trimmed || trimmed === snap.name) return;
+      await renameVersion(snap.id, trimmed);
+    },
+    [t]
+  );
 
-  const handleDelete = useCallback(async (snap: VersionSnapshot) => {
-    if (snap.serverVersion != null || snap.id == null) return; // server versions are host-owned
-    // eslint-disable-next-line no-alert
-    const ok = await confirmModal({
-      title: 'Delete version',
-      body: `Delete "${snap.name}"? This cannot be undone.`,
-      confirmLabel: 'Delete',
-      danger: true,
-    });
-    if (!ok) return;
-    await deleteVersion(snap.id);
-  }, []);
+  const handleDelete = useCallback(
+    async (snap: VersionSnapshot) => {
+      if (snap.serverVersion != null || snap.id == null) return; // server versions are host-owned
+      // eslint-disable-next-line no-alert
+      const ok = await confirmModal({
+        title: t('editor.versionHistory.deleteTitle'),
+        body: `Delete "${snap.name}"? This cannot be undone.`,
+        confirmLabel: 'Delete',
+        danger: true,
+      });
+      if (!ok) return;
+      await deleteVersion(snap.id);
+    },
+    [t]
+  );
 
   // Open the in-canvas preview. Local snapshots carry their `data`; the
   // previous (older) snapshot is the diff baseline. Server-backed
@@ -444,7 +457,7 @@ function VersionsTab({
   return (
     <>
       <div style={SUBHEADER_STYLE}>
-        <span>Versions</span>
+        <span>{t('editor.versionHistory.heading')}</span>
         <span style={COUNT_STYLE} data-testid="version-history-versions-count">
           {visible.length}
         </span>
@@ -455,7 +468,7 @@ function VersionsTab({
             style={SAVE_VERSION_BTN_STYLE}
             data-testid="version-history-save-version"
           >
-            Save version…
+            {t('editor.versionHistory.saveVersion')}
           </button>
         )}
       </div>
@@ -488,7 +501,7 @@ function VersionsTab({
           )}
           {namedOnly && visible.length === 0 && (
             <li style={{ ...ENTRY_STYLE, color: 'var(--doc-text-muted)', fontSize: 12 }}>
-              No named versions yet. Use “Save version…” to bookmark one.
+              {t('editor.versionHistory.empty')}
             </li>
           )}
           {groups.map(({ label, items }) => (
@@ -544,6 +557,7 @@ function VersionRow({
   onRename?: () => void;
   onDelete?: () => void;
 }) {
+  const { t } = useTranslation();
   // +/- word stats render at all times so the user can see the
   // magnitude of the change at a glance. Cheap LCS over the two
   // snapshots' plain text — memoised against the snapshot pair.
@@ -564,9 +578,13 @@ function VersionRow({
   // stays clean and scannable (Google-Docs pattern). Restore is always
   // present; Rename / Delete only for client-owned local snapshots.
   const menuItems: KebabItem[] = [
-    { icon: 'history', label: 'Restore this version', onClick: onRestore },
-    ...(onRename ? [{ icon: 'edit_note', label: 'Rename', onClick: onRename }] : []),
-    ...(onDelete ? [{ icon: 'delete', label: 'Delete', onClick: onDelete, danger: true }] : []),
+    { icon: 'history', label: t('editor.versionHistory.restore'), onClick: onRestore },
+    ...(onRename
+      ? [{ icon: 'edit_note', label: t('editor.versionHistory.rename'), onClick: onRename }]
+      : []),
+    ...(onDelete
+      ? [{ icon: 'delete', label: t('common.delete'), onClick: onDelete, danger: true }]
+      : []),
   ];
 
   return (
@@ -607,7 +625,7 @@ function VersionRow({
         <span style={{ marginLeft: 'auto' }}>
           <Tooltip content={new Date(snap.savedAt).toLocaleString()}>
             <span tabIndex={0} style={{ outline: 'none' }}>
-              {relativeTime(snap.savedAt, now)}
+              {relativeTime(snap.savedAt, now, t)}
             </span>
           </Tooltip>
         </span>
@@ -633,7 +651,11 @@ function VersionRow({
           {stats.added > 0 && <span style={STAT_ADD_STYLE}>+{stats.added}</span>}
           {stats.added > 0 && stats.removed > 0 && <span>·</span>}
           {stats.removed > 0 && <span style={STAT_REMOVE_STYLE}>-{stats.removed}</span>}
-          <span>word{stats.added + stats.removed === 1 ? '' : 's'}</span>
+          <span>
+            {stats.added + stats.removed === 1
+              ? t('editor.versionHistory.word')
+              : t('editor.versionHistory.words')}
+          </span>
         </div>
       )}
     </li>
@@ -645,6 +667,7 @@ function VersionRow({
    ============================================================ */
 
 function CurrentVersionRow({ active, onClick }: { active: boolean; onClick: () => void }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -657,7 +680,7 @@ function CurrentVersionRow({ active, onClick }: { active: boolean; onClick: () =
         color: active ? 'var(--doc-primary, #1a73e8)' : 'var(--doc-text)',
       }}
     >
-      <span>Current version</span>
+      <span>{t('editor.versionHistory.current')}</span>
       {active && <MaterialSymbol name="check" size={16} style={{ marginLeft: 'auto' }} />}
     </button>
   );
@@ -671,6 +694,7 @@ interface KebabItem {
 }
 
 function RowKebabMenu({ items }: { items: KebabItem[] }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { containerRef, dropdownRef, dropdownStyle, handleMouseDown } = useFixedDropdown({
     isOpen: open,
@@ -688,7 +712,7 @@ function RowKebabMenu({ items }: { items: KebabItem[] }) {
           style={KEBAB_BTN_STYLE}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label="Version actions"
+          aria-label={t('editor.versionHistory.actions')}
           data-testid="version-history-row-menu"
         >
           <MaterialSymbol name="more_vert" size={18} />

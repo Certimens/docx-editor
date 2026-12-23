@@ -34,6 +34,7 @@ import { Plugin, PluginKey } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { Transaction } from 'prosemirror-state';
 import { findTextRange } from './findTextRange';
+import type { TranslationKey } from '../i18n';
 
 export interface EditHistoryEntry {
   /** Stable id within this session — used as React key + ARIA. */
@@ -66,6 +67,9 @@ export interface UseEditHistoryOptions {
   /** Coalesce window in ms — successive transactions within this
    *  window merge into the latest entry. Default 2000. */
   coalesceMs?: number;
+  /** Translator for the entry summaries — the `t` of `useTranslation()`.
+   *  Summaries are English when omitted. */
+  t?: Translate;
 }
 
 export interface UseEditHistoryReturn {
@@ -114,6 +118,8 @@ export interface UseEditHistoryReturn {
   revertHunk: (op: 'add' | 'remove', text: string, context: string) => boolean;
 }
 
+type Translate = (key: TranslationKey, vars?: Record<string, string | number>) => string;
+
 const PLUGIN_KEY = new PluginKey('eigenpal-doc-history');
 
 let entryIdCounter = 0;
@@ -124,9 +130,9 @@ const nextEntryId = (): string => `h${Date.now().toString(36)}-${(entryIdCounter
  * human-readable label. Doesn't have to be perfect — it's a glance, not
  * a diff.
  */
-function summarize(tr: Transaction): string {
+function summarize(tr: Transaction, t?: Translate): string {
   const steps = tr.steps;
-  if (steps.length === 0) return 'No-op edit';
+  if (steps.length === 0) return t ? t('editor.versionHistory.summaryNoop') : 'No-op edit';
   // Step.toJSON.stepType tells us "replace" / "addMark" / "removeMark" /
   // "replaceAround" etc. We coarse-bucket.
   const buckets = new Set<string>();
@@ -141,18 +147,21 @@ function summarize(tr: Transaction): string {
     }
   }
   if (buckets.has('addMark') || buckets.has('removeMark')) {
-    return buckets.has('addMark') ? 'Formatting applied' : 'Formatting removed';
+    if (buckets.has('addMark')) {
+      return t ? t('editor.versionHistory.summaryFormattingApplied') : 'Formatting applied';
+    }
+    return t ? t('editor.versionHistory.summaryFormattingRemoved') : 'Formatting removed';
   }
   // Step JSON exposes `slice.content` (insertions) but not deletions in a
   // friendly form — so we only differentiate insert / no-op for now.
   // Replace-style steps that net-zero (e.g. exact-length replacement)
   // fall through to the generic label.
-  if (charsAdded > 0) return 'Text inserted';
-  return 'Edit applied';
+  if (charsAdded > 0) return t ? t('editor.versionHistory.summaryTextInserted') : 'Text inserted';
+  return t ? t('editor.versionHistory.summaryEdit') : 'Edit applied';
 }
 
 export function useEditHistory(options: UseEditHistoryOptions = {}): UseEditHistoryReturn {
-  const { author = 'You', cap = 500, coalesceMs = 2000 } = options;
+  const { author = 'You', cap = 500, coalesceMs = 2000, t } = options;
 
   const [entries, setEntries] = useState<EditHistoryEntry[]>([]);
   // The EditorView whose plugin is currently attached. Held so revert
@@ -161,8 +170,8 @@ export function useEditHistory(options: UseEditHistoryOptions = {}): UseEditHist
   // Hold latest options in a ref so the plugin's apply closure doesn't
   // get re-created on every option change (which would tear and rebuild
   // the plugin and lose state).
-  const optionsRef = useRef({ author, cap, coalesceMs });
-  optionsRef.current = { author, cap, coalesceMs };
+  const optionsRef = useRef({ author, cap, coalesceMs, t });
+  optionsRef.current = { author, cap, coalesceMs, t };
 
   const recordTx = useCallback((tr: Transaction) => {
     if (!tr.docChanged) return;
@@ -170,9 +179,9 @@ export function useEditHistory(options: UseEditHistoryOptions = {}): UseEditHist
     // meta marker so they don't recurse into history records.
     if (tr.getMeta(PLUGIN_KEY) === 'revert') return;
 
-    const { author: a, cap: c, coalesceMs: cw } = optionsRef.current;
+    const { author: a, cap: c, coalesceMs: cw, t: translate } = optionsRef.current;
     const now = Date.now();
-    const summary = summarize(tr);
+    const summary = summarize(tr, translate);
     const before = (tr.before as { toJSON?: () => unknown } | undefined)?.toJSON?.();
 
     setEntries((prev) => {

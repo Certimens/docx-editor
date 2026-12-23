@@ -35,6 +35,7 @@ import type { EditorView } from 'prosemirror-view';
 import type { PipelineProposal } from '../lib/writer/pipeline';
 import { usableRightEdge } from '../lib/anchorViewport';
 import { MaterialSymbol } from './ui/Icons';
+import { useTranslation } from '../i18n';
 
 export interface InlinePreviewPopoverProps {
   proposal: PipelineProposal;
@@ -281,6 +282,7 @@ export function InlinePreviewPopover({
   onDiscard,
   busy = false,
 }: InlinePreviewPopoverProps) {
+  const { t } = useTranslation();
   // Anchor — recomputed on mount + window resize + scroll so the card
   // tracks its origin even if the user scrolls the doc.
   const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
@@ -377,11 +379,11 @@ export function InlinePreviewPopover({
           type="button"
           style={subtleBtnStyle}
           onClick={onDiscard}
-          aria-label="Discard"
+          aria-label={t('unsaved.discard')}
           data-testid="preview-discard"
           disabled={busy}
         >
-          Discard
+          {t('unsaved.discard')}
         </button>
       </div>
       <div style={previewStyle}>{preview}</div>

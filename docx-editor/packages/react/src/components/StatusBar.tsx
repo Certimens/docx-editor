@@ -242,28 +242,34 @@ export function StatusBar({
   return (
     <div
       role="status"
-      aria-label="Document status"
+      aria-label={t('statusBar.documentStatus')}
       style={barStyle}
       data-testid="status-bar"
       onContextMenu={handleContextMenu}
     >
       {hasPages && prefs.page && (
         <>
-          <span style={cellStyle} aria-label={`Page ${currentPage ?? 1} of ${totalPages}`}>
-            Page {currentPage ?? 1} of {totalPages}
+          <span
+            style={cellStyle}
+            aria-label={t('statusBar.pageAria', { current: currentPage ?? 1, total: totalPages })}
+          >
+            {t('statusBar.page')}
+            {currentPage ?? 1}
+            {t('statusBar.pageOf')}
+            {totalPages}
           </span>
           {((wordCount !== undefined && prefs.words) ||
             (charCount !== undefined && prefs.chars)) && <span style={dividerStyle} />}
         </>
       )}
       {wordCount !== undefined && prefs.words && (
-        <span style={cellStyle} aria-label={`${wordCount} words`}>
-          {formatCount(wordCount, 'word')}
+        <span style={cellStyle} aria-label={t('statusBar.wordsAria', { count: wordCount })}>
+          {formatCount(wordCount, t('statusBar.word'), t('statusBar.words'))}
         </span>
       )}
       {charCount !== undefined && prefs.chars && (
-        <span style={cellStyle} aria-label={`${charCount} characters`}>
-          {formatCount(charCount, 'character')}
+        <span style={cellStyle} aria-label={t('statusBar.charactersAria', { count: charCount })}>
+          {formatCount(charCount, t('statusBar.character'), t('statusBar.characters'))}
         </span>
       )}
       {wordCount !== undefined &&
@@ -290,7 +296,7 @@ export function StatusBar({
         <div
           ref={checklistWrapRef}
           role="menu"
-          aria-label="Status bar customisation"
+          aria-label={t('statusBar.customisation')}
           data-testid="statbar-checklist"
           style={checklistStyle}
         >
@@ -320,7 +326,7 @@ export function StatusBar({
               style={zoomButtonStyle}
               onClick={zoomOut}
               onMouseDown={(e) => e.preventDefault()}
-              aria-label="Zoom out"
+              aria-label={t('toolbar.zoomOut')}
               disabled={(zoom ?? 1) <= minZoom + 1e-3}
             >
               <MaterialSymbol name="remove" size={14} />
@@ -344,7 +350,7 @@ export function StatusBar({
             {presetsOpen && (
               <div
                 role="menu"
-                aria-label="Zoom presets"
+                aria-label={t('statusBar.zoomPresets')}
                 data-testid="zoom-presets-menu"
                 style={zoomMenuStyle}
               >
@@ -377,7 +383,7 @@ export function StatusBar({
               style={zoomButtonStyle}
               onClick={zoomIn}
               onMouseDown={(e) => e.preventDefault()}
-              aria-label="Zoom in"
+              aria-label={t('toolbar.zoomIn')}
               disabled={(zoom ?? 1) >= maxZoom - 1e-3}
             >
               <MaterialSymbol name="add" size={14} />

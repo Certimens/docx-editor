@@ -38,6 +38,7 @@ import type { SelectionRect } from '@eigenpal/docx-core/layout-bridge';
 import type { SelectionFormatting, FormattingAction } from '../Toolbar';
 import { MaterialSymbol } from './MaterialSymbol';
 import { ColorPicker } from './ColorPicker';
+import { useTranslation } from '../../i18n';
 
 const dividerStyle: CSSProperties = {
   width: 1,
@@ -252,6 +253,7 @@ function MobileFormatBarInner({
   zoom: number;
   variant: 'mobile' | 'desktop';
 }): React.JSX.Element {
+  const { t } = useTranslation();
   const position = useMemo(() => computePosition(rects, zoom, variant), [rects, zoom, variant]);
   const containerStyle = useMemo(() => buildContainerStyle(variant), [variant]);
   const btnBase = useMemo(() => buildBtnBase(variant), [variant]);
@@ -263,7 +265,7 @@ function MobileFormatBarInner({
     <div
       style={{ ...containerStyle, ...position }}
       role="toolbar"
-      aria-label="Format selection"
+      aria-label={t('editor.formatPanel.formatSelection')}
       data-testid={variant === 'mobile' ? 'mobile-format-bar' : 'desktop-format-bar'}
       data-variant={variant}
       onMouseDown={(e) => e.preventDefault()} // don't steal the editor's focus.

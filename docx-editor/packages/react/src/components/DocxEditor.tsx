@@ -34,7 +34,6 @@ import type {
   FooterReference,
   SectionProperties,
 } from '@eigenpal/docx-core/types/document';
-import defaultLocale from '../../i18n/en.json';
 
 import {
   ToolbarButton,
@@ -2157,7 +2156,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
   const endnoteEditsRef = useRef<Map<number, string>>(new Map());
   // Pending core-property edits, applied to the save document in handleSave.
   const propsEditsRef = useRef<Record<string, string>>({});
-  const editHistory = useEditHistory({ author: 'You' });
+  const editHistory = useEditHistory({ author: 'You', t });
 
   // Shared toggle handlers — used by both the toolbar buttons and the
   // right-edge PanelRail so the mutual-exclusion logic between Comments
@@ -6294,18 +6293,18 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
     const mod = isMac ? '⌘' : 'Ctrl';
     const items: TextContextMenuItem[] = [
-      { action: 'cut', label: 'Cut', shortcut: `${mod}+X` },
-      { action: 'copy', label: 'Copy', shortcut: `${mod}+C` },
-      { action: 'paste', label: 'Paste', shortcut: `${mod}+V` },
+      { action: 'cut', label: t('toolbar.cut'), shortcut: `${mod}+X` },
+      { action: 'copy', label: t('toolbar.copy'), shortcut: `${mod}+C` },
+      { action: 'paste', label: t('toolbar.paste'), shortcut: `${mod}+V` },
       {
         action: 'pasteAsPlainText',
-        label: 'Paste as Plain Text',
+        label: t('toolbar.pasteWithoutFormatting'),
         shortcut: `${mod}+Shift+V`,
         dividerAfter: true,
       },
       {
         action: 'delete',
-        label: 'Delete',
+        label: t('common.delete'),
         shortcut: 'Del',
         dividerAfter: !contextMenu.hasSelection && !contextMenu.cursorInTable,
       },
@@ -6313,7 +6312,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     if (contextMenu.hasSelection) {
       items.push({
         action: 'addComment',
-        label: 'Comment',
+        label: t('toolbar.addComment'),
       });
       // Quick-translate: instant replace with the last target the
       // user picked. The dialog entry sticks around for picking a
@@ -6356,20 +6355,20 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     }
     if (contextMenu.cursorInTable) {
       items.push(
-        { action: 'addRowAbove', label: 'Insert row above' },
-        { action: 'addRowBelow', label: 'Insert row below' },
-        { action: 'deleteRow', label: 'Delete row', dividerAfter: true },
-        { action: 'addColumnLeft', label: 'Insert column left' },
-        { action: 'addColumnRight', label: 'Insert column right' },
-        { action: 'deleteColumn', label: 'Delete column', dividerAfter: true },
+        { action: 'addRowAbove', label: t('table.insertRowAbove') },
+        { action: 'addRowBelow', label: t('table.insertRowBelow') },
+        { action: 'deleteRow', label: t('table.deleteRow'), dividerAfter: true },
+        { action: 'addColumnLeft', label: t('table.insertColumnLeft') },
+        { action: 'addColumnRight', label: t('table.insertColumnRight') },
+        { action: 'deleteColumn', label: t('table.deleteColumn'), dividerAfter: true },
         {
           action: 'mergeCells',
-          label: i18n?.table?.mergeCells ?? defaultLocale.table.mergeCells,
+          label: t('table.mergeCells'),
           disabled: !contextMenu.tableContext?.hasMultiCellSelection,
         },
         {
           action: 'splitCell',
-          label: i18n?.table?.splitCell ?? defaultLocale.table.splitCell,
+          label: t('table.splitCell'),
           disabled: !contextMenu.tableContext?.canSplitCell,
           dividerAfter: true,
         },
@@ -6377,10 +6376,10 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
         // before, so users couldn't find it. Surfaced here so the
         // right-click in a cell exposes the same affordance Notion /
         // Word both surface inline.
-        { action: 'deleteTable', label: 'Delete table', dividerAfter: true }
+        { action: 'deleteTable', label: t('table.deleteTable'), dividerAfter: true }
       );
     }
-    items.push({ action: 'selectAll', label: 'Select All', shortcut: `${mod}+A` });
+    items.push({ action: 'selectAll', label: t('toolbar.selectAll'), shortcut: `${mod}+A` });
     return items;
   }, [
     contextMenu.hasSelection,
@@ -6389,6 +6388,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     aiRewriteReady,
     aiSummarizeReady,
     aiAskReady,
+    t,
   ]);
 
   // ---------------------------------------------------------------
@@ -10445,7 +10445,7 @@ body { background: white; }
                                       </button>
                                     </Tooltip>
                                     <span style={{ fontSize: 13, color: 'var(--doc-text-muted)' }}>
-                                      Viewing{' '}
+                                      {t('editor.versionHistory.viewing')}{' '}
                                       <strong style={{ color: 'var(--doc-text)' }}>
                                         {versionPreview.name}
                                       </strong>
@@ -10516,14 +10516,14 @@ body { background: white; }
                                     {previewShowChanges && previewDiffTooLarge && (
                                       <span
                                         data-testid="version-preview-diff-too-large"
-                                        title="This version is too large to compute an inline diff; showing it without change highlights."
+                                        title={t('editor.versionHistory.tooLargeHint')}
                                         style={{
                                           fontSize: 12,
                                           color: 'var(--doc-text-muted, #5f6368)',
                                           fontStyle: 'italic',
                                         }}
                                       >
-                                        Too large to highlight changes
+                                        {t('editor.versionHistory.tooLarge')}
                                       </span>
                                     )}
                                     <button
@@ -10541,7 +10541,7 @@ body { background: white; }
                                         cursor: 'pointer',
                                       }}
                                     >
-                                      Restore this version
+                                      {t('editor.versionHistory.restore')}
                                     </button>
                                   </div>
                                   <div
@@ -10582,7 +10582,7 @@ body { background: white; }
                                           fontSize: 13,
                                         }}
                                       >
-                                        Preview unavailable for this version.
+                                        {t('editor.versionHistory.previewUnavailable')}
                                       </div>
                                     )}
                                   </div>
@@ -11687,19 +11687,19 @@ body { background: white; }
                       },
                       {
                         id: 'file.export.pdf',
-                        label: 'Export as PDF',
+                        label: t('toolbar.exportPdf'),
                         path: 'File · Export',
                         run: handleExportPdf,
                       },
                       {
                         id: 'file.export.odt',
-                        label: 'Export as ODT',
+                        label: t('toolbar.exportOdt'),
                         path: 'File · Export',
                         run: handleExportOdt,
                       },
                       {
                         id: 'file.export.md',
-                        label: 'Export as Markdown',
+                        label: t('toolbar.exportMarkdown'),
                         path: 'File · Export',
                         run: handleExportMd,
                       },
@@ -11762,7 +11762,7 @@ body { background: white; }
                       },
                       {
                         id: 'edit.selectAll',
-                        label: 'Select All',
+                        label: t('toolbar.selectAll'),
                         path: 'Edit',
                         shortcut: '⌘A',
                         run: () => handleFormat('selectAll'),
@@ -11770,28 +11770,28 @@ body { background: white; }
 
                       {
                         id: 'format.bold',
-                        label: 'Bold',
+                        label: t('formattingBar.bold'),
                         path: 'Format',
                         shortcut: '⌘B',
                         run: () => handleFormat('bold'),
                       },
                       {
                         id: 'format.italic',
-                        label: 'Italic',
+                        label: t('formattingBar.italic'),
                         path: 'Format',
                         shortcut: '⌘I',
                         run: () => handleFormat('italic'),
                       },
                       {
                         id: 'format.underline',
-                        label: 'Underline',
+                        label: t('formattingBar.underline'),
                         path: 'Format',
                         shortcut: '⌘U',
                         run: () => handleFormat('underline'),
                       },
                       {
                         id: 'format.strike',
-                        label: 'Strikethrough',
+                        label: t('formattingBar.strikethrough'),
                         path: 'Format',
                         shortcut: '⌘⇧X',
                         run: () => handleFormat('strikethrough'),
@@ -11824,7 +11824,7 @@ body { background: white; }
                       },
                       {
                         id: 'format.clear',
-                        label: 'Clear formatting',
+                        label: t('formattingBar.clearFormatting'),
                         path: 'Format',
                         shortcut: '⌘\\',
                         run: () => handleFormat('clearFormatting'),
@@ -11851,14 +11851,14 @@ body { background: white; }
                       },
                       {
                         id: 'view.zoomIn',
-                        label: 'Zoom in',
+                        label: t('toolbar.zoomIn'),
                         path: 'View',
                         shortcut: '⌘=',
                         run: () => handleZoomChange(Math.min(state.zoom * 1.1, 4)),
                       },
                       {
                         id: 'view.zoomOut',
-                        label: 'Zoom out',
+                        label: t('toolbar.zoomOut'),
                         path: 'View',
                         shortcut: '⌘−',
                         run: () => handleZoomChange(Math.max(state.zoom / 1.1, 0.25)),
@@ -11966,13 +11966,13 @@ body { background: white; }
                       },
                       {
                         id: 'insert.textbox',
-                        label: 'Text box',
+                        label: t('toolbar.textBox'),
                         path: 'Insert',
                         run: () => handleInsertTextBox('plain'),
                       },
                       {
                         id: 'insert.callout',
-                        label: 'Callout',
+                        label: t('toolbar.callout'),
                         path: 'Insert',
                         run: () => handleInsertTextBox('callout'),
                       },
@@ -12065,7 +12065,7 @@ body { background: white; }
                       },
                       {
                         id: 'help.about',
-                        label: 'About Casual Editor',
+                        label: t('toolbar.about'),
                         path: 'Help',
                         run: handleShowAbout,
                       },

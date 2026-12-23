@@ -15,6 +15,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import { PanelState } from '../ui/PanelState';
+import { useTranslation } from '../../i18n';
 
 export interface DictionaryDialogProps {
   isOpen: boolean;
@@ -175,6 +176,7 @@ async function lookupWord(word: string, signal: AbortSignal): Promise<Dictionary
 }
 
 export function DictionaryDialog({ isOpen, onClose, initialWord }: DictionaryDialogProps) {
+  const { t } = useTranslation();
   const [input, setInput] = useState(initialWord ?? '');
   const [activeQuery, setActiveQuery] = useState<string | null>(initialWord);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'not-found' | 'error'>(
@@ -237,16 +239,16 @@ export function DictionaryDialog({ isOpen, onClose, initialWord }: DictionaryDia
         className="ep-dialog-shell"
         style={dialogStyle}
         role="dialog"
-        aria-label="Dictionary"
+        aria-label={t('dialogs.dictionary.title')}
         data-testid="dictionary-dialog"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div style={headerStyle}>Dictionary</div>
+        <div style={headerStyle}>{t('dialogs.dictionary.title')}</div>
         <div style={bodyStyle}>
           <div style={lookupRowStyle}>
             <input
               type="text"
-              placeholder="Look up a word"
+              placeholder={t('dialogs.dictionary.placeholder')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -263,25 +265,28 @@ export function DictionaryDialog({ isOpen, onClose, initialWord }: DictionaryDia
               disabled={input.trim().length === 0}
               onClick={submit}
             >
-              Look up
+              {t('dialogs.dictionary.lookUp')}
             </button>
           </div>
 
           {status === 'loading' && (
-            <PanelState kind="loading" message={`Looking up “${activeQuery ?? ''}”…`} />
+            <PanelState
+              kind="loading"
+              message={t('dialogs.dictionary.lookingUp', { word: activeQuery ?? '' })}
+            />
           )}
           {status === 'not-found' && (
             <PanelState
               kind="error"
-              message={`No definition found for “${activeQuery ?? ''}”.`}
-              hint="Try a different spelling or root word."
+              message={t('dialogs.dictionary.notFound', { word: activeQuery ?? '' })}
+              hint={t('dialogs.dictionary.notFoundHint')}
             />
           )}
           {status === 'error' && (
             <PanelState
               kind="error"
-              message="Couldn't reach the dictionary service."
-              hint="Check your connection and try again."
+              message={t('dialogs.dictionary.unreachable')}
+              hint={t('dialogs.dictionary.unreachableHint')}
               onRetry={() => setActiveQuery((q) => (q ? `${q}` : q))}
             />
           )}
@@ -301,7 +306,7 @@ export function DictionaryDialog({ isOpen, onClose, initialWord }: DictionaryDia
         </div>
         <div style={footerStyle}>
           <button type="button" style={secondaryBtnStyle} onClick={onClose}>
-            Close
+            {t('common.close')}
           </button>
         </div>
       </div>

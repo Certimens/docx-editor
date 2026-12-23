@@ -20,6 +20,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import type { CSSProperties } from 'react';
 import { FocusTrap } from '../ui/FocusTrap';
 import { formatSize } from '../../utils/recent-files';
+import { useTranslation } from '../../i18n';
 
 export interface FilePropertiesValue {
   title?: string;
@@ -186,6 +187,7 @@ export function FilePropertiesDialog({
   fileName,
   sizeBytes,
 }: FilePropertiesDialogProps): React.ReactElement | null {
+  const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('');
   const [creator, setCreator] = useState('');
@@ -226,19 +228,19 @@ export function FilePropertiesDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="File properties"
+        aria-label={t('dialogs.fileProperties.ariaLabel')}
         data-testid="file-properties-dialog"
         style={overlayStyle}
         onMouseDown={onClose}
       >
         <div style={dialogStyle} onMouseDown={stop} onClick={stop}>
-          <div style={headerStyle}>File Properties</div>
+          <div style={headerStyle}>{t('dialogs.fileProperties.title')}</div>
           <div style={bodyStyle}>
             <section style={sectionStyle}>
-              <h3 style={sectionTitleStyle}>Metadata</h3>
+              <h3 style={sectionTitleStyle}>{t('dialogs.fileProperties.metadata')}</h3>
               <div style={rowStyle}>
                 <label style={labelStyle} htmlFor="fp-title">
-                  Title
+                  {t('dialogs.fileProperties.titleField')}
                 </label>
                 <input
                   id="fp-title"
@@ -250,7 +252,7 @@ export function FilePropertiesDialog({
               </div>
               <div style={rowStyle}>
                 <label style={labelStyle} htmlFor="fp-subject">
-                  Subject
+                  {t('dialogs.fileProperties.subject')}
                 </label>
                 <input
                   id="fp-subject"
@@ -262,7 +264,7 @@ export function FilePropertiesDialog({
               </div>
               <div style={rowStyle}>
                 <label style={labelStyle} htmlFor="fp-creator">
-                  Author
+                  {t('dialogs.fileProperties.author')}
                 </label>
                 <input
                   id="fp-creator"
@@ -274,7 +276,7 @@ export function FilePropertiesDialog({
               </div>
               <div style={rowStyle}>
                 <label style={labelStyle} htmlFor="fp-keywords">
-                  Keywords
+                  {t('dialogs.fileProperties.keywords')}
                 </label>
                 <input
                   id="fp-keywords"
@@ -282,12 +284,12 @@ export function FilePropertiesDialog({
                   style={inputStyle}
                   value={keywords}
                   onChange={(e) => setKeywords(e.target.value)}
-                  placeholder="e.g. finance; annual; report"
+                  placeholder={t('dialogs.fileProperties.keywordsPlaceholder')}
                 />
               </div>
               <div style={rowStyle}>
                 <label style={labelStyle} htmlFor="fp-category">
-                  Category
+                  {t('dialogs.fileProperties.category')}
                 </label>
                 <input
                   id="fp-category"
@@ -299,7 +301,7 @@ export function FilePropertiesDialog({
               </div>
               <div style={rowStyle}>
                 <label style={labelStyle} htmlFor="fp-description">
-                  Description
+                  {t('dialogs.fileProperties.description')}
                 </label>
                 <textarea
                   id="fp-description"
@@ -312,42 +314,42 @@ export function FilePropertiesDialog({
             </section>
 
             <section style={{ ...sectionStyle, marginTop: 16 }}>
-              <h3 style={sectionTitleStyle}>File info</h3>
+              <h3 style={sectionTitleStyle}>{t('dialogs.fileProperties.fileInfo')}</h3>
               <div style={rowStyle}>
-                <span style={labelStyle}>File name</span>
+                <span style={labelStyle}>{t('dialogs.fileProperties.fileName')}</span>
                 <span style={readonlyValueStyle} data-testid="fp-fileName">
                   {sanitize(fileName)}
                 </span>
               </div>
               <div style={rowStyle}>
-                <span style={labelStyle}>Size</span>
+                <span style={labelStyle}>{t('dialogs.fileProperties.size')}</span>
                 <span style={readonlyValueStyle} data-testid="fp-size">
                   {typeof sizeBytes === 'number' ? formatSize(sizeBytes) : '—'}
                 </span>
               </div>
               <div style={rowStyle}>
-                <span style={labelStyle}>Last modified by</span>
+                <span style={labelStyle}>{t('dialogs.fileProperties.lastModifiedBy')}</span>
                 <span style={readonlyValueStyle} data-testid="fp-lastModifiedBy">
                   {sanitize(current?.lastModifiedBy)}
                 </span>
               </div>
               <div style={rowStyle}>
-                <span style={labelStyle}>Revision</span>
+                <span style={labelStyle}>{t('dialogs.fileProperties.revision')}</span>
                 <span style={readonlyValueStyle}>{current?.revision ?? '—'}</span>
               </div>
               <div style={rowStyle}>
-                <span style={labelStyle}>Created</span>
+                <span style={labelStyle}>{t('dialogs.fileProperties.created')}</span>
                 <span style={readonlyValueStyle}>{formatDate(current?.created)}</span>
               </div>
               <div style={rowStyle}>
-                <span style={labelStyle}>Modified</span>
+                <span style={labelStyle}>{t('dialogs.fileProperties.modified')}</span>
                 <span style={readonlyValueStyle}>{formatDate(current?.modified)}</span>
               </div>
             </section>
           </div>
           <div style={footerStyle}>
             <button type="button" style={btnStyle} onClick={onClose}>
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -355,7 +357,7 @@ export function FilePropertiesDialog({
               data-testid="fp-apply"
               onClick={handleApply}
             >
-              Apply
+              {t('common.apply')}
             </button>
           </div>
         </div>

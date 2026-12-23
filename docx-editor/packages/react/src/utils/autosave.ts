@@ -20,6 +20,7 @@
  */
 
 import { openDocsDb, STORE_AUTOSAVE as STORE } from './idb';
+import type { TranslationKey } from '../i18n';
 
 const KEY = 'current';
 
@@ -104,13 +105,21 @@ export function clearLegacyLocalStorageAutosave(): void {
   }
 }
 
-/** "moments ago" / "12 min ago" / "3 hr ago" / "2 days ago". */
-export function formatAgo(ms: number): string {
-  if (ms < 60_000) return 'moments ago';
+/**
+ * "moments ago" / "12 min ago" / "3 hr ago" / "2 days ago".
+ *
+ * Pass the `t` of `useTranslation()` to get the reader's language; without it
+ * the result is English.
+ */
+export function formatAgo(
+  ms: number,
+  t?: (key: TranslationKey, vars?: Record<string, string | number>) => string
+): string {
+  if (ms < 60_000) return t ? t('unsaved.momentsAgo') : 'moments ago';
   const mins = Math.round(ms / 60_000);
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 60) return t ? t('unsaved.minutesAgo', { count: mins }) : `${mins} min ago`;
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} hr ago`;
+  if (hours < 24) return t ? t('unsaved.hoursAgo', { count: hours }) : `${hours} hr ago`;
   const days = Math.round(hours / 24);
-  return `${days} day${days === 1 ? '' : 's'} ago`;
+  return t ? t('unsaved.daysAgo', { count: days }) : `${days} day${days === 1 ? '' : 's'} ago`;
 }

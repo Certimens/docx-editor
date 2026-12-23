@@ -20,6 +20,7 @@ import { TableBorderPicker } from '../ui/TableBorderPicker';
 import { TableBorderColorPicker } from '../ui/TableBorderColorPicker';
 import { TableBorderWidthPicker } from '../ui/TableBorderWidthPicker';
 import { TableCellFillPicker } from '../ui/TableCellFillPicker';
+import { useTranslation, type TranslationKey } from '../../i18n';
 
 const ACCENT = 'var(--doc-primary, #1a73e8)';
 const ADD = '#1e8e3e';
@@ -159,6 +160,8 @@ const ICONS: Record<string, ReactNode> = {
 interface Item {
   action: Extract<TableAction, string>;
   label: string;
+  /** When set, the label is read from the locale; `label` is the English text. */
+  labelKey?: TranslationKey;
   danger?: boolean;
 }
 
@@ -168,7 +171,7 @@ const GROUPS: { header: string; items: Item[] }[] = [
     items: [
       { action: 'addRowAbove', label: 'Above' },
       { action: 'addRowBelow', label: 'Below' },
-      { action: 'deleteRow', label: 'Delete', danger: true },
+      { action: 'deleteRow', label: 'Delete', labelKey: 'common.delete', danger: true },
     ],
   },
   {
@@ -176,7 +179,7 @@ const GROUPS: { header: string; items: Item[] }[] = [
     items: [
       { action: 'addColumnLeft', label: 'Left' },
       { action: 'addColumnRight', label: 'Right' },
-      { action: 'deleteColumn', label: 'Delete', danger: true },
+      { action: 'deleteColumn', label: 'Delete', labelKey: 'common.delete', danger: true },
     ],
   },
   {
@@ -188,7 +191,14 @@ const GROUPS: { header: string; items: Item[] }[] = [
   },
   {
     header: 'Table',
-    items: [{ action: 'deleteTable', label: 'Delete table', danger: true }],
+    items: [
+      {
+        action: 'deleteTable',
+        label: 'Delete table',
+        labelKey: 'table.deleteTable',
+        danger: true,
+      },
+    ],
   },
 ];
 
@@ -249,12 +259,13 @@ export function TablePropertiesSection({
   borderColorHex,
   cellBackgroundColor,
 }: TablePropertiesSectionProps) {
+  const { t } = useTranslation();
   return (
     <div data-testid="properties-table-section">
       {/* Borders & fill — the appearance controls live here, in the panel,
           not scattered across the toolbar. */}
-      <div style={GROUP_HEADER}>Borders &amp; fill</div>
-      <div style={APPEARANCE_ROW} role="group" aria-label="Borders and fill">
+      <div style={GROUP_HEADER}>{t('editor.formatPanel.bordersAndFillShort')}</div>
+      <div style={APPEARANCE_ROW} role="group" aria-label={t('editor.formatPanel.bordersAndFill')}>
         <TableBorderPicker onAction={onAction} />
         <TableBorderColorPicker onAction={onAction} theme={theme} value={borderColorHex} />
         <TableBorderWidthPicker onAction={onAction} />
@@ -264,23 +275,26 @@ export function TablePropertiesSection({
         <div key={group.header}>
           <div style={GROUP_HEADER}>{group.header}</div>
           <div style={TILE_GRID} role="group" aria-label={group.header}>
-            {group.items.map((item) => (
-              <button
-                key={item.action}
-                type="button"
-                style={tile(!!item.danger)}
-                title={item.label}
-                aria-label={`${group.header}: ${item.label}`}
-                data-testid={`properties-table-${item.action}`}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  onAction(item.action);
-                }}
-              >
-                {ICONS[item.action]}
-                <span>{item.label}</span>
-              </button>
-            ))}
+            {group.items.map((item) => {
+              const label = item.labelKey ? t(item.labelKey) : item.label;
+              return (
+                <button
+                  key={item.action}
+                  type="button"
+                  style={tile(!!item.danger)}
+                  title={label}
+                  aria-label={`${group.header}: ${label}`}
+                  data-testid={`properties-table-${item.action}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    onAction(item.action);
+                  }}
+                >
+                  {ICONS[item.action]}
+                  <span>{label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       ))}

@@ -378,7 +378,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'note_add',
-                      label: 'New',
+                      label: t('toolbar.new'),
                       shortcut: 'Ctrl+N',
                       onClick: onNew,
                     } as MenuEntry,
@@ -448,7 +448,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'file_download',
-                      label: 'Export as PDF',
+                      label: t('toolbar.exportPdf'),
                       onClick: onExportPdf,
                     } as MenuEntry,
                   ]
@@ -457,7 +457,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'file_download',
-                      label: 'Export as ODT',
+                      label: t('toolbar.exportOdt'),
                       onClick: onExportOdt,
                     } as MenuEntry,
                   ]
@@ -466,7 +466,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'file_download',
-                      label: 'Export as Markdown',
+                      label: t('toolbar.exportMarkdown'),
                       onClick: onExportMd,
                     } as MenuEntry,
                   ]
@@ -475,7 +475,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'file_download',
-                      label: 'Export as Plain Text',
+                      label: t('toolbar.exportPlainText'),
                       onClick: onExportTxt,
                     } as MenuEntry,
                   ]
@@ -493,7 +493,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'tune',
-                      label: 'Properties',
+                      label: t('toolbar.properties'),
                       onClick: onFileProperties,
                     } as MenuEntry,
                   ]
@@ -504,19 +504,19 @@ export function MenuBar() {
 
         {/* Edit Menu */}
         <MenuDropdown
-          label="Edit"
+          label={t('toolbar.edit')}
           disabled={disabled}
           items={[
             {
               icon: 'undo',
-              label: 'Undo',
+              label: t('formattingBar.undo'),
               shortcut: 'Ctrl+Z',
               onClick: onUndo ?? (() => {}),
               disabled: !canUndo,
             } as MenuEntry,
             {
               icon: 'redo',
-              label: 'Redo',
+              label: t('formattingBar.redo'),
               shortcut: 'Ctrl+Y',
               onClick: onRedo ?? (() => {}),
               disabled: !canRedo,
@@ -527,7 +527,7 @@ export function MenuBar() {
             // shortcut label educates users to fall back to ⌘V.
             {
               icon: 'content_cut',
-              label: 'Cut',
+              label: t('toolbar.cut'),
               shortcut: 'Ctrl+X',
               onClick: () => {
                 onRefocusEditor?.();
@@ -536,7 +536,7 @@ export function MenuBar() {
             } as MenuEntry,
             {
               icon: 'content_copy',
-              label: 'Copy',
+              label: t('toolbar.copy'),
               shortcut: 'Ctrl+C',
               onClick: () => {
                 onRefocusEditor?.();
@@ -545,7 +545,7 @@ export function MenuBar() {
             } as MenuEntry,
             {
               icon: 'content_paste',
-              label: 'Paste',
+              label: t('toolbar.paste'),
               shortcut: 'Ctrl+V',
               onClick: () => {
                 onRefocusEditor?.();
@@ -554,7 +554,7 @@ export function MenuBar() {
             } as MenuEntry,
             {
               icon: 'content_paste_go',
-              label: 'Paste without formatting',
+              label: t('toolbar.pasteWithoutFormatting'),
               shortcut: 'Ctrl+Shift+V',
               onClick: async () => {
                 onRefocusEditor?.();
@@ -571,7 +571,7 @@ export function MenuBar() {
               ? [
                   {
                     icon: 'search',
-                    label: 'Find…',
+                    label: t('toolbar.find'),
                     shortcut: 'Ctrl+F',
                     onClick: onOpenFind,
                   } as MenuEntry,
@@ -581,7 +581,7 @@ export function MenuBar() {
               ? [
                   {
                     icon: 'find_replace',
-                    label: 'Find and replace…',
+                    label: t('toolbar.findAndReplace'),
                     shortcut: 'Ctrl+H',
                     onClick: onOpenFindReplace,
                   } as MenuEntry,
@@ -592,7 +592,7 @@ export function MenuBar() {
               : []),
             {
               icon: 'select_all',
-              label: 'Select all',
+              label: t('toolbar.selectAll'),
               shortcut: 'Ctrl+A',
               onClick: () => handleFormat('selectAll'),
             } as MenuEntry,
@@ -604,7 +604,9 @@ export function MenuBar() {
               ? [
                   {
                     icon: 'mic',
-                    label: voiceTypingActive ? '✓ Voice typing' : 'Voice typing',
+                    label: voiceTypingActive
+                      ? `✓ ${t('voiceTyping.menuItem')}`
+                      : t('voiceTyping.menuItem'),
                     onClick: onToggleVoiceTyping,
                   } as MenuEntry,
                 ]
@@ -614,7 +616,7 @@ export function MenuBar() {
                   { type: 'separator' as const } as MenuEntry,
                   {
                     icon: 'spellcheck',
-                    label: spellCheckEnabled ? '✓ Spelling' : 'Spelling',
+                    label: spellCheckEnabled ? `✓ ${t('toolbar.spelling')}` : t('toolbar.spelling'),
                     onClick: onToggleSpellCheck,
                   } as MenuEntry,
                 ]
@@ -628,31 +630,31 @@ export function MenuBar() {
           disabled={disabled}
           items={[
             {
-              label: `${currentFormatting?.bold ? '✓ ' : ''}Bold`,
+              label: `${currentFormatting?.bold ? '✓ ' : ''}${t('formattingBar.bold')}`,
               shortcut: 'Ctrl+B',
               onClick: () => handleFormat('bold'),
             } as MenuEntry,
             {
-              label: `${currentFormatting?.italic ? '✓ ' : ''}Italic`,
+              label: `${currentFormatting?.italic ? '✓ ' : ''}${t('formattingBar.italic')}`,
               shortcut: 'Ctrl+I',
               onClick: () => handleFormat('italic'),
             } as MenuEntry,
             {
-              label: `${currentFormatting?.underline ? '✓ ' : ''}Underline`,
+              label: `${currentFormatting?.underline ? '✓ ' : ''}${t('formattingBar.underline')}`,
               shortcut: 'Ctrl+U',
               onClick: () => handleFormat('underline'),
             } as MenuEntry,
             {
-              label: `${currentFormatting?.strike ? '✓ ' : ''}Strikethrough`,
+              label: `${currentFormatting?.strike ? '✓ ' : ''}${t('formattingBar.strikethrough')}`,
               onClick: () => handleFormat('strikethrough'),
             } as MenuEntry,
             { type: 'separator' as const } as MenuEntry,
             {
-              label: `${currentFormatting?.smallCaps ? '✓ ' : ''}Small Caps`,
+              label: `${currentFormatting?.smallCaps ? '✓ ' : ''}${t('formattingBar.smallCaps')}`,
               onClick: () => handleFormat('toggleSmallCaps'),
             } as MenuEntry,
             {
-              label: `${currentFormatting?.allCaps ? '✓ ' : ''}All Caps`,
+              label: `${currentFormatting?.allCaps ? '✓ ' : ''}${t('formattingBar.allCaps')}`,
               onClick: () => handleFormat('toggleAllCaps'),
             } as MenuEntry,
             { type: 'separator' as const } as MenuEntry,
@@ -671,7 +673,7 @@ export function MenuBar() {
             { type: 'separator' as const } as MenuEntry,
             {
               icon: 'format_clear',
-              label: 'Clear formatting',
+              label: t('formattingBar.clearFormatting'),
               shortcut: 'Ctrl+\\',
               onClick: () => handleFormat('clearFormatting'),
             } as MenuEntry,
@@ -696,26 +698,26 @@ export function MenuBar() {
           onToggleShowFormattingMarks ||
           onToggleOutline) && (
           <MenuDropdown
-            label="View"
+            label={t('toolbar.view')}
             disabled={disabled}
             items={[
               ...(onZoomChange
                 ? [
                     {
                       icon: 'add',
-                      label: 'Zoom in',
+                      label: t('toolbar.zoomIn'),
                       shortcut: 'Ctrl+=',
                       onClick: () => onZoomChange(Math.min((zoom ?? 1) * 1.1, 4)),
                     } as MenuEntry,
                     {
                       icon: 'remove',
-                      label: 'Zoom out',
+                      label: t('toolbar.zoomOut'),
                       shortcut: 'Ctrl+-',
                       onClick: () => onZoomChange(Math.max((zoom ?? 1) / 1.1, 0.25)),
                     } as MenuEntry,
                     {
                       icon: 'restart_alt',
-                      label: 'Reset zoom (100%)',
+                      label: t('toolbar.resetZoom'),
                       shortcut: 'Ctrl+0',
                       onClick: () => onZoomChange(1),
                     } as MenuEntry,
@@ -728,7 +730,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'straighten',
-                      label: `${rulerVisible ? '✓ ' : ''}Show ruler`,
+                      label: `${rulerVisible ? '✓ ' : ''}${t('toolbar.showRuler')}`,
                       onClick: onToggleShowRuler,
                     } as MenuEntry,
                   ]
@@ -757,17 +759,17 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'contrast',
-                      label: `${colorTheme === 'auto' || !colorTheme ? '✓ ' : ''}Theme: match system`,
+                      label: `${colorTheme === 'auto' || !colorTheme ? '✓ ' : ''}${t('toolbar.themeSystem')}`,
                       onClick: () => onSetColorTheme('auto'),
                     } as MenuEntry,
                     {
                       icon: 'light_mode',
-                      label: `${colorTheme === 'light' ? '✓ ' : ''}Theme: light`,
+                      label: `${colorTheme === 'light' ? '✓ ' : ''}${t('toolbar.themeLight')}`,
                       onClick: () => onSetColorTheme('light'),
                     } as MenuEntry,
                     {
                       icon: 'dark_mode',
-                      label: `${colorTheme === 'dark' ? '✓ ' : ''}Theme: dark`,
+                      label: `${colorTheme === 'dark' ? '✓ ' : ''}${t('toolbar.themeDark')}`,
                       onClick: () => onSetColorTheme('dark'),
                     } as MenuEntry,
                   ]
@@ -871,12 +873,12 @@ export function MenuBar() {
               ? [
                   {
                     icon: 'edit_note',
-                    label: 'Text box',
+                    label: t('toolbar.textBox'),
                     onClick: () => onInsertTextBox('plain'),
                   } as MenuEntry,
                   {
                     icon: 'chat_bubble_outline',
-                    label: 'Callout',
+                    label: t('toolbar.callout'),
                     onClick: () => onInsertTextBox('callout'),
                   } as MenuEntry,
                 ]
@@ -1022,7 +1024,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'description',
-                      label: 'Translate document…',
+                      label: t('toolbar.translateDocument'),
                       onClick: onTranslateDocument,
                     } as MenuEntry,
                   ]
@@ -1031,7 +1033,9 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'spellcheck',
-                      label: spellcheckEnabled ? '✓ Spell check' : 'Spell check',
+                      label: spellcheckEnabled
+                        ? `✓ ${t('toolbar.spellCheck')}`
+                        : t('toolbar.spellCheck'),
                       onClick: onToggleSpellcheck,
                     } as MenuEntry,
                   ]
@@ -1040,7 +1044,9 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'edit_note',
-                      label: grammarEnabled ? '✓ Grammar check' : 'Grammar check',
+                      label: grammarEnabled
+                        ? `✓ ${t('toolbar.grammarCheck')}`
+                        : t('toolbar.grammarCheck'),
                       onClick: onToggleGrammar,
                     } as MenuEntry,
                   ]
@@ -1049,7 +1055,7 @@ export function MenuBar() {
                 ? [
                     {
                       icon: 'auto_awesome',
-                      label: 'Writing assistant…',
+                      label: t('toolbar.writingAssistant'),
                       onClick: onOpenWritingAssistant,
                     } as MenuEntry,
                   ]
@@ -1118,7 +1124,7 @@ export function MenuBar() {
                   { type: 'separator' as const } as MenuEntry,
                   {
                     icon: 'info',
-                    label: 'About Casual Editor',
+                    label: t('toolbar.about'),
                     onClick: onShowAbout,
                   } as MenuEntry,
                 ]

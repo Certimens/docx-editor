@@ -28,6 +28,7 @@ import { translateFragment, TRANSLATE_LANGUAGES as LANGUAGES } from '../../lib/t
 import { translateDocViaMarkdown, type ChunkTranslationState } from '../../lib/translateMarkdown';
 import { isLlmReady } from '../../lib/writer/controller';
 import { Markdown } from '../../lib/markdown';
+import { useTranslation } from '../../i18n';
 
 export interface TranslateDocumentDialogProps {
   isOpen: boolean;
@@ -246,6 +247,7 @@ export function TranslateDocumentDialog({
   renderPreview,
   onExport,
 }: TranslateDocumentDialogProps) {
+  const { t } = useTranslation();
   const [source, setSource] = useState('en');
   const [target, setTarget] = useState('es');
   const [originalBuffer, setOriginalBuffer] = useState<ArrayBuffer | null>(null);
@@ -360,21 +362,21 @@ export function TranslateDocumentDialog({
         if (controller.signal.aborted) return;
         setTranslatedBuffer(buf);
         setPreviewStatus(buf ? 'ready' : 'error');
-        if (!buf) setPreviewError("Couldn't serialise the translated document.");
+        if (!buf) setPreviewError(t('dialogs.translateDocument.serialiseFailed'));
       } catch (err) {
         if (controller.signal.aborted) return;
         if ((err as Error).name === 'AbortError') return;
         setPreviewError(
           isLlmReady()
-            ? 'On-device translation failed mid-document. Try again or pick a shorter section.'
-            : 'Translation service is rate-limiting or unreachable. Try again in a moment, pick a smaller selection, or enable the Advanced LLM tier to translate on-device.'
+            ? t('dialogs.translateDocument.onDeviceFailed')
+            : t('dialogs.translateDocument.rateLimited')
         );
         setPreviewStatus('error');
       }
     })();
 
     return () => controller.abort();
-  }, [isOpen, originalBuffer, source, target, getView, onSave, hasStarted]);
+  }, [isOpen, originalBuffer, source, target, getView, onSave, hasStarted, t]);
 
   // Reset on close.
   useEffect(() => {
@@ -431,8 +433,10 @@ export function TranslateDocumentDialog({
     }
   };
 
-  const sourceLangLabel = LANGUAGES.find((l) => l.code === source)?.label ?? source.toUpperCase();
-  const targetLangLabel = LANGUAGES.find((l) => l.code === target)?.label ?? target.toUpperCase();
+  const sourceLanguage = LANGUAGES.find((l) => l.code === source);
+  const targetLanguage = LANGUAGES.find((l) => l.code === target);
+  const sourceLangLabel = sourceLanguage ? t(sourceLanguage.labelKey) : source.toUpperCase();
+  const targetLangLabel = targetLanguage ? t(targetLanguage.labelKey) : target.toUpperCase();
 
   return (
     <div
@@ -446,23 +450,23 @@ export function TranslateDocumentDialog({
         className="ep-dialog-shell"
         style={dialogStyle}
         role="dialog"
-        aria-label="Translate document"
+        aria-label={t('dialogs.translateDocument.title')}
         data-testid="translate-document-dialog"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div style={headerStyle}>
-          <span style={titleStyle}>Translate document</span>
+          <span style={titleStyle}>{t('dialogs.translateDocument.title')}</span>
           <div style={langRowStyle}>
             <select
               style={selectStyle}
               value={source}
               onChange={(e) => setSource(e.target.value)}
               data-testid="translate-doc-source"
-              aria-label="Source language"
+              aria-label={t('dialogs.translate.sourceLanguage')}
             >
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
-                  {l.label}
+                  {t(l.labelKey)}
                 </option>
               ))}
             </select>
@@ -474,7 +478,7 @@ export function TranslateDocumentDialog({
                 padding: '4px 8px',
                 fontSize: 14,
               }}
-              aria-label="Swap source and target languages"
+              aria-label={t('dialogs.translateDocument.swap')}
             >
               ⇄
             </button>
@@ -483,11 +487,11 @@ export function TranslateDocumentDialog({
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               data-testid="translate-doc-target"
-              aria-label="Target language"
+              aria-label={t('dialogs.translate.targetLanguage')}
             >
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
-                  {l.label}
+                  {t(l.labelKey)}
                 </option>
               ))}
             </select>
@@ -496,13 +500,19 @@ export function TranslateDocumentDialog({
 
         <div style={bodyStyle}>
           <div style={paneStyle}>
-            <div style={paneLabelStyle}>Original · {sourceLangLabel}</div>
+            <div style={paneLabelStyle}>
+              {t('dialogs.translateDocument.originalLabel')}
+              {sourceLangLabel}
+            </div>
             <div style={paneEditorWrapStyle} data-testid="translate-doc-preview-source">
               {originalBuffer ? (
                 renderPreview(originalBuffer)
               ) : (
                 <div style={stateOverlayStyle}>
-                  <PanelState kind="loading" message="Snapshotting original…" />
+                  <PanelState
+                    kind="loading"
+                    message={t('dialogs.translateDocument.snapshotting')}
+                  />
                 </div>
               )}
             </div>
@@ -511,14 +521,17 @@ export function TranslateDocumentDialog({
           <div style={paneDividerStyle} />
 
           <div style={paneStyle}>
-            <div style={paneLabelStyle}>Translation · {targetLangLabel}</div>
+            <div style={paneLabelStyle}>
+              {t('dialogs.translateDocument.translationLabel')}
+              {targetLangLabel}
+            </div>
             <div style={paneEditorWrapStyle} data-testid="translate-doc-preview-target">
               {!hasStarted && previewStatus !== 'error' && (
                 <div style={stateOverlayStyle}>
                   <PanelState
                     kind="empty"
                     message={`Pick a target language and click Translate to render ${targetLangLabel}.`}
-                    hint="Nothing runs until you start — opening this dialog never modifies your document."
+                    hint={t('dialogs.translateDocument.idleHint')}
                   />
                 </div>
               )}
@@ -536,13 +549,13 @@ export function TranslateDocumentDialog({
                       if (progress && progress.total > 0) {
                         return `Translating… ${progress.completed} of ${progress.total} text runs`;
                       }
-                      return 'Translating your document…';
+                      return t('dialogs.translateDocument.working');
                     })()}
                     hint={(() => {
                       if (chunkInfo) {
                         return `“${chunkInfo.preview}${chunkInfo.preview.length >= 60 ? '…' : ''}”`;
                       }
-                      return 'Each formatting run translates separately so bold / italic / link boundaries stay aligned.';
+                      return t('dialogs.translateDocument.runsHint');
                     })()}
                   />
                 </div>
@@ -562,7 +575,7 @@ export function TranslateDocumentDialog({
                   <PanelState
                     kind="error"
                     message={previewError}
-                    hint="Check your connection and try again."
+                    hint={t('dialogs.translate.unreachableHint')}
                     onRetry={() => {
                       setPreviewStatus('idle');
                       setPreviewError(null);
@@ -581,11 +594,9 @@ export function TranslateDocumentDialog({
         </div>
 
         <div style={footerStyle}>
-          <span style={hintStyle}>
-            Your open document is unchanged — only the downloaded copy is translated.
-          </span>
+          <span style={hintStyle}>{t('dialogs.translateDocument.unchanged')}</span>
           <button type="button" style={secondaryBtnStyle} onClick={onClose} disabled={exporting}>
-            Close
+            {t('common.close')}
           </button>
           {!hasStarted && previewStatus !== 'ready' && (
             <button
@@ -599,7 +610,9 @@ export function TranslateDocumentDialog({
               onClick={() => setHasStarted(true)}
               data-testid="translate-doc-start"
             >
-              {source === target ? 'Pick a different language' : `Translate to ${targetLangLabel}`}
+              {source === target
+                ? t('dialogs.translateDocument.pickAnother')
+                : t('dialogs.translateDocument.start', { language: targetLangLabel })}
             </button>
           )}
           {hasStarted && previewStatus === 'loading' && (
@@ -616,7 +629,7 @@ export function TranslateDocumentDialog({
               }}
               data-testid="translate-doc-stop"
             >
-              Stop
+              {t('dialogs.translateDocument.stop')}
             </button>
           )}
           {previewStatus === 'ready' && (
@@ -627,7 +640,9 @@ export function TranslateDocumentDialog({
               onClick={handleDownload}
               data-testid="translate-doc-export"
             >
-              {exporting ? 'Downloading…' : 'Download .docx'}
+              {exporting
+                ? t('dialogs.translateDocument.downloading')
+                : t('dialogs.translateDocument.download')}
             </button>
           )}
         </div>

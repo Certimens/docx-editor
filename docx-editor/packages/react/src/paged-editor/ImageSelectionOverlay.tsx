@@ -15,6 +15,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import type { CSSProperties } from 'react';
+import { useTranslation } from '../i18n';
 
 // =============================================================================
 // TYPES
@@ -189,6 +190,7 @@ export function ImageSelectionOverlay({
   onContextMenu,
   onOpenProperties,
 }: ImageSelectionOverlayProps): React.ReactElement | null {
+  const { t } = useTranslation();
   const [isResizing, setIsResizing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [resizeWidth, setResizeWidth] = useState(0);
@@ -535,8 +537,8 @@ export function ImageSelectionOverlay({
         <button
           type="button"
           data-testid="image-format-chip"
-          aria-label="Format image"
-          title="Format"
+          aria-label={t('editor.formatPanel.formatImage')}
+          title={t('editor.formatPanel.title')}
           onMouseDown={(e) => {
             // Don't let the mousedown reach the image body (would start a drag)
             // or the hidden PM view (would move the caret).

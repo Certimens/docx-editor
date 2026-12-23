@@ -5020,8 +5020,8 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
             <button
               type="button"
               data-testid="table-format-chip"
-              aria-label="Format table"
-              title="Format"
+              aria-label={t('editor.formatPanel.formatTable')}
+              title={t('editor.formatPanel.title')}
               onMouseDown={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -5074,8 +5074,8 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
             <button
               type="button"
               data-testid="textbox-format-chip"
-              aria-label="Format text box"
-              title="Format"
+              aria-label={t('editor.formatPanel.formatTextBox')}
+              title={t('editor.formatPanel.title')}
               onMouseDown={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -5225,7 +5225,7 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
                   {onMoveTextBox && (
                     <div
                       data-testid="textbox-drag-grip"
-                      title="Drag to move"
+                      title={t('editor.formatPanel.dragToMove')}
                       onMouseDown={startDrag}
                       style={{
                         position: 'absolute',

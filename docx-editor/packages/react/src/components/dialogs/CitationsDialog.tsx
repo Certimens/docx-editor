@@ -21,6 +21,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Citation, CitationStyle } from '../../utils/citations';
 import { formatCitation } from '../../utils/citations';
+import { useTranslation } from '../../i18n';
 
 export interface CitationsDialogProps {
   isOpen: boolean;
@@ -190,6 +191,7 @@ export function CitationsDialog({
   onDelete,
   onInsert,
 }: CitationsDialogProps) {
+  const { t } = useTranslation();
   const [author, setAuthor] = useState('');
   const [title, setTitle] = useState('');
   const [year, setYear] = useState('');
@@ -239,18 +241,18 @@ export function CitationsDialog({
         className="ep-dialog-shell"
         style={dialogStyle}
         role="dialog"
-        aria-label="Citations"
+        aria-label={t('dialogs.citations.title')}
         data-testid="citations-dialog"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div style={headerStyle}>Citations</div>
+        <div style={headerStyle}>{t('dialogs.citations.title')}</div>
         <div style={bodyStyle}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={sectionLabelStyle}>Add a citation</div>
+            <div style={sectionLabelStyle}>{t('dialogs.citations.add')}</div>
             <div style={formRowStyle}>
               <input
                 type="text"
-                placeholder="Author (e.g. Knuth, D.)"
+                placeholder={t('dialogs.citations.authorPlaceholder')}
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 style={inputStyle}
@@ -258,7 +260,7 @@ export function CitationsDialog({
               />
               <input
                 type="text"
-                placeholder="Year"
+                placeholder={t('dialogs.citations.yearPlaceholder')}
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
                 style={inputStyle}
@@ -266,7 +268,7 @@ export function CitationsDialog({
               />
               <input
                 type="text"
-                placeholder="Title"
+                placeholder={t('dialogs.citations.titlePlaceholder')}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 style={{ ...inputStyle, gridColumn: '1 / span 2' }}
@@ -274,7 +276,7 @@ export function CitationsDialog({
               />
               <input
                 type="text"
-                placeholder="URL (optional)"
+                placeholder={t('dialogs.citations.urlPlaceholder')}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 style={{ ...inputStyle, gridColumn: '1 / span 2' }}
@@ -289,17 +291,18 @@ export function CitationsDialog({
                 disabled={!canAdd}
                 onClick={submit}
               >
-                Save citation
+                {t('dialogs.citations.save')}
               </button>
             </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={sectionLabelStyle}>
-              Saved citations{citations.length > 0 ? ` (${citations.length})` : ''}
+              {t('dialogs.citations.saved')}
+              {citations.length > 0 ? ` (${citations.length})` : ''}
             </div>
             <div style={styleRowStyle}>
-              <span>Format:</span>
+              <span>{t('dialogs.citations.format')}</span>
               {(['apa', 'mla', 'chicago'] as const).map((s) => (
                 <label
                   key={s}
@@ -319,7 +322,7 @@ export function CitationsDialog({
             </div>
             {citations.length === 0 ? (
               <div style={emptyStateStyle} data-testid="citation-empty">
-                No citations saved yet.
+                {t('dialogs.citations.empty')}
               </div>
             ) : (
               citations.map((c) => {
@@ -336,7 +339,7 @@ export function CitationsDialog({
                         data-testid={`citation-insert-${c.id}`}
                         onClick={() => onInsert(formatted, c.url)}
                       >
-                        Insert
+                        {t('common.insert')}
                       </button>
                       <button
                         type="button"
@@ -345,7 +348,7 @@ export function CitationsDialog({
                         onClick={() => onDelete(c.id)}
                         aria-label={`Delete citation: ${c.title}`}
                       >
-                        Delete
+                        {t('common.delete')}
                       </button>
                     </div>
                   </div>
@@ -356,7 +359,7 @@ export function CitationsDialog({
         </div>
         <div style={footerStyle}>
           <button type="button" style={secondaryBtnStyle} onClick={onClose}>
-            Close
+            {t('common.close')}
           </button>
         </div>
       </div>

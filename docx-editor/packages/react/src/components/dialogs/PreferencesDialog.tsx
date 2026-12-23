@@ -24,6 +24,7 @@
 import type { CSSProperties } from 'react';
 import type { EditorPreferences } from '@eigenpal/docx-core/prosemirror/extensions';
 import { Dialog } from '../ui/Dialog';
+import { useTranslation } from '../../i18n';
 
 export interface PreferencesDialogProps {
   isOpen: boolean;
@@ -181,16 +182,17 @@ export function PreferencesDialog({
   preferences,
   onChange,
 }: PreferencesDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title="Preferences"
+      title={t('dialogs.preferences.title')}
       width={520}
       testId="preferences-dialog"
       footer={
         <button type="button" style={primaryBtnStyle} onClick={onClose}>
-          Done
+          {t('common.done')}
         </button>
       }
     >
@@ -199,10 +201,10 @@ export function PreferencesDialog({
           checked={preferences.smartQuotes}
           onChange={(v) => onChange('smartQuotes', v)}
           testId="pref-smartquotes"
-          title="Use smart quotes"
+          title={t('dialogs.preferences.smartQuotes')}
           description={
             <>
-              Replace straight quotes, dashes, and ellipses as you type (
+              {t('dialogs.preferences.smartQuotesHint')}
               <code style={codeStyle}>" → “</code>, <code style={codeStyle}>-- → —</code>,{' '}
               <code style={codeStyle}>... → …</code>).
             </>
@@ -212,10 +214,11 @@ export function PreferencesDialog({
           checked={preferences.autocorrect}
           onChange={(v) => onChange('autocorrect', v)}
           testId="pref-autocorrect"
-          title="Autocorrect"
+          title={t('dialogs.preferences.autocorrect')}
           description={
             <>
-              Symbol sequences (<code style={codeStyle}>(c) → ©</code>) and common-typo fixes (
+              {t('dialogs.preferences.autocorrectHint')}
+              <code style={codeStyle}>(c) → ©</code>) and common-typo fixes (
               <code style={codeStyle}>teh → the</code>).
             </>
           }

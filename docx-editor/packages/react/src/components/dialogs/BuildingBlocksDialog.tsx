@@ -21,6 +21,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { BuildingBlock } from '../../utils/buildingBlocks';
+import { useTranslation } from '../../i18n';
 
 export interface BuildingBlocksDialogProps {
   isOpen: boolean;
@@ -207,6 +208,7 @@ export function BuildingBlocksDialog({
   onInsert,
   onDelete,
 }: BuildingBlocksDialogProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
 
   // Reset the name field whenever the dialog opens — stale text from a
@@ -247,25 +249,24 @@ export function BuildingBlocksDialog({
         className="ep-dialog-shell"
         style={dialogStyle}
         role="dialog"
-        aria-label="Building blocks"
+        aria-label={t('dialogs.buildingBlocks.title')}
         data-testid="building-blocks-dialog"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div style={headerStyle}>Building blocks</div>
+        <div style={headerStyle}>{t('dialogs.buildingBlocks.title')}</div>
         <div style={bodyStyle}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={sectionLabelStyle}>Save current selection</div>
+            <div style={sectionLabelStyle}>{t('dialogs.buildingBlocks.saveSelection')}</div>
             {pendingPreview === null ? (
               <div style={noSelectionHintStyle} data-testid="bb-no-selection">
-                Select text or content in the document, then reopen this dialog to save it as a
-                reusable block.
+                {t('dialogs.buildingBlocks.selectFirst')}
               </div>
             ) : (
               <>
                 <div style={saveRowStyle}>
                   <input
                     type="text"
-                    placeholder="Block name (e.g. Signature)"
+                    placeholder={t('dialogs.buildingBlocks.namePlaceholder')}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     onKeyDown={(e) => {
@@ -282,7 +283,7 @@ export function BuildingBlocksDialog({
                     disabled={!canSave}
                     onClick={submitSave}
                   >
-                    Save
+                    {t('common.save')}
                   </button>
                 </div>
                 <div style={previewHintStyle}>“{pendingPreview}”</div>
@@ -292,11 +293,12 @@ export function BuildingBlocksDialog({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={sectionLabelStyle}>
-              Saved blocks{blocks.length > 0 ? ` (${blocks.length})` : ''}
+              {t('dialogs.buildingBlocks.saved')}
+              {blocks.length > 0 ? ` (${blocks.length})` : ''}
             </div>
             {blocks.length === 0 ? (
               <div style={emptyStateStyle} data-testid="bb-empty">
-                No building blocks saved yet.
+                {t('dialogs.buildingBlocks.empty')}
               </div>
             ) : (
               blocks.map((block) => (
@@ -321,7 +323,7 @@ export function BuildingBlocksDialog({
                       data-testid={`bb-insert-${block.id}`}
                       onClick={() => onInsert(block.id)}
                     >
-                      Insert
+                      {t('common.insert')}
                     </button>
                     <button
                       type="button"
@@ -330,7 +332,7 @@ export function BuildingBlocksDialog({
                       onClick={() => onDelete(block.id)}
                       aria-label={`Delete ${block.name}`}
                     >
-                      Delete
+                      {t('common.delete')}
                     </button>
                   </div>
                 </div>
@@ -340,7 +342,7 @@ export function BuildingBlocksDialog({
         </div>
         <div style={footerStyle}>
           <button type="button" style={secondaryBtnStyle} onClick={onClose}>
-            Close
+            {t('common.close')}
           </button>
         </div>
       </div>

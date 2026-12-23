@@ -26,6 +26,7 @@
  */
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useTranslation } from '../i18n';
 
 const AUTO_HIDE_AFTER_MS = 4000;
 const READ_WPM = 220; // average adult silent reading speed
@@ -89,6 +90,7 @@ export interface FocusModeBarProps {
 }
 
 export function FocusModeBar({ wordCount, isActive }: FocusModeBarProps) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(true);
   const idleTimerRef = useRef<number | null>(null);
 
@@ -120,14 +122,15 @@ export function FocusModeBar({ wordCount, isActive }: FocusModeBarProps) {
     <div style={wrapStyle} aria-hidden={!visible}>
       <div style={pillStyle(visible)} data-testid="focus-mode-bar">
         <span>
-          {wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}
+          {wordCount.toLocaleString()}{' '}
+          {wordCount === 1 ? t('statusBar.word') : t('statusBar.words')}
         </span>
         <span style={dotStyle}>·</span>
         <span>{formatReadTime(wordCount)}</span>
         <span style={dotStyle}>·</span>
         <span>
           <kbd style={escKbdStyle}>Esc</kbd>
-          to exit
+          {t('statusBar.toExit')}
         </span>
       </div>
     </div>

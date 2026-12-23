@@ -12,6 +12,7 @@
  * round-trip and the painter re-renders — no drag overlay needed for resize.
  */
 import { useEffect, useState, type CSSProperties } from 'react';
+import { useTranslation, type TranslationKey } from '../../i18n';
 
 const GROUP_HEADER: CSSProperties = {
   padding: '14px 16px 8px',
@@ -51,11 +52,12 @@ const swatch: CSSProperties = {
   cursor: 'pointer',
 };
 
-const OUTLINE_PRESETS: { label: string; width: number | null }[] = [
-  { label: 'None', width: null },
-  { label: 'Thin', width: 1 },
-  { label: 'Medium', width: 2 },
-  { label: 'Thick', width: 4 },
+// `id` names the preset in its data-testid; the visible label is translated.
+const OUTLINE_PRESETS: { id: string; labelKey: TranslationKey; width: number | null }[] = [
+  { id: 'none', labelKey: 'editor.formatPanel.widthNone', width: null },
+  { id: 'thin', labelKey: 'editor.formatPanel.widthThin', width: 1 },
+  { id: 'medium', labelKey: 'editor.formatPanel.widthMedium', width: 2 },
+  { id: 'thick', labelKey: 'editor.formatPanel.widthThick', width: 4 },
 ];
 
 const presetBtn = (active: boolean): CSSProperties => ({
@@ -98,6 +100,7 @@ export function TextBoxPropertiesSection({
   onSetOutline,
   onSetPosition,
 }: TextBoxPropertiesSectionProps) {
+  const { t } = useTranslation();
   const [w, setW] = useState(width != null ? String(Math.round(width)) : '');
   const [h, setH] = useState(height != null ? String(Math.round(height)) : '');
   const [fill, setFill] = useState(fillColor || '#ffffff');
@@ -141,7 +144,7 @@ export function TextBoxPropertiesSection({
 
   return (
     <div data-testid="properties-textbox-section">
-      <div style={GROUP_HEADER}>Size</div>
+      <div style={GROUP_HEADER}>{t('editor.formatPanel.size')}</div>
       <div style={ROW} data-testid="properties-textbox-size">
         <label style={{ color: 'inherit' }}>
           W
@@ -165,7 +168,7 @@ export function TextBoxPropertiesSection({
             min={16}
             max={2000}
             value={h}
-            placeholder="auto"
+            placeholder={t('editor.formatPanel.auto')}
             data-testid="properties-textbox-height"
             onChange={(e) => setH(e.target.value)}
             onBlur={commitSize}
@@ -176,7 +179,7 @@ export function TextBoxPropertiesSection({
 
       {onSetPosition && (
         <>
-          <div style={GROUP_HEADER}>Position</div>
+          <div style={GROUP_HEADER}>{t('editor.formatPanel.position')}</div>
           <div style={ROW} data-testid="properties-textbox-position">
             <label style={{ color: 'inherit' }}>
               X
@@ -186,7 +189,7 @@ export function TextBoxPropertiesSection({
                 min={0}
                 max={2000}
                 value={px}
-                placeholder="auto"
+                placeholder={t('editor.formatPanel.auto')}
                 data-testid="properties-textbox-pos-x"
                 onChange={(e) => setPx(e.target.value)}
                 onBlur={commitPosition}
@@ -201,7 +204,7 @@ export function TextBoxPropertiesSection({
                 min={0}
                 max={2000}
                 value={py}
-                placeholder="auto"
+                placeholder={t('editor.formatPanel.auto')}
                 data-testid="properties-textbox-pos-y"
                 onChange={(e) => setPy(e.target.value)}
                 onBlur={commitPosition}
@@ -212,7 +215,7 @@ export function TextBoxPropertiesSection({
         </>
       )}
 
-      <div style={GROUP_HEADER}>Fill</div>
+      <div style={GROUP_HEADER}>{t('editor.formatPanel.fill')}</div>
       <div style={ROW}>
         <input
           type="color"
@@ -233,36 +236,36 @@ export function TextBoxPropertiesSection({
             onSetFill(null);
           }}
         >
-          No fill
+          {t('editor.formatPanel.noFill')}
         </button>
       </div>
 
-      <div style={GROUP_HEADER}>Outline</div>
+      <div style={GROUP_HEADER}>{t('editor.formatPanel.outline')}</div>
       <div
         style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 16px 6px' }}
         role="group"
-        aria-label="Outline width"
+        aria-label={t('editor.formatPanel.outlineWidth')}
       >
         {OUTLINE_PRESETS.map((o) => {
           const active = (outlineWidth ?? null) === o.width;
           return (
             <button
-              key={o.label}
+              key={o.id}
               type="button"
               style={presetBtn(active)}
-              data-testid={`properties-textbox-outline-${o.label.toLowerCase()}`}
+              data-testid={`properties-textbox-outline-${o.id}`}
               onMouseDown={(e) => {
                 e.preventDefault();
                 onSetOutline(o.width, o.width == null ? null : stroke);
               }}
             >
-              {o.label}
+              {t(o.labelKey)}
             </button>
           );
         })}
       </div>
       <label style={ROW}>
-        Color
+        {t('editor.formatPanel.color')}
         <input
           type="color"
           value={stroke}

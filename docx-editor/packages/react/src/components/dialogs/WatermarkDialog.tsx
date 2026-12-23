@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useState, type CSSProperties } from 'react';
+import { useTranslation } from '../../i18n';
 
 export interface WatermarkValue {
   text: string;
@@ -176,6 +177,7 @@ function stripHash(hex: string): string {
 }
 
 export function WatermarkDialog({ isOpen, onClose, current, onApply }: WatermarkDialogProps) {
+  const { t } = useTranslation();
   const [text, setText] = useState(current?.text ?? '');
   const [color, setColor] = useState(current?.color ?? DEFAULT_COLOR);
   const [opacity, setOpacity] = useState(current?.opacity ?? DEFAULT_OPACITY);
@@ -236,22 +238,22 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
         className="ep-dialog-shell"
         style={dialogStyle}
         role="dialog"
-        aria-label="Watermark"
+        aria-label={t('dialogs.watermark.title')}
         data-testid="watermark-dialog"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div style={headerStyle}>Watermark</div>
+        <div style={headerStyle}>{t('dialogs.watermark.title')}</div>
         <div style={bodyStyle}>
           <div style={knobsRowStyle}>
             <label style={labelStyle} htmlFor="watermark-text">
-              Text
+              {t('dialogs.watermark.text')}
             </label>
             <input
               id="watermark-text"
               type="text"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="e.g. DRAFT, CONFIDENTIAL"
+              placeholder={t('dialogs.watermark.textPlaceholder')}
               data-testid="watermark-text-input"
               style={inputStyle}
               autoFocus
@@ -260,7 +262,7 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
 
           <div style={knobsRowStyle}>
             <label style={labelStyle} htmlFor="watermark-color">
-              Color
+              {t('dialogs.watermark.color')}
             </label>
             <input
               id="watermark-color"
@@ -269,13 +271,13 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
               onChange={(e) => setColor(stripHash(e.target.value))}
               data-testid="watermark-color-input"
               style={colorInputStyle}
-              aria-label="Watermark color"
+              aria-label={t('dialogs.watermark.colorAriaLabel')}
             />
           </div>
 
           <div style={sliderRowStyle}>
             <label style={labelStyle} htmlFor="watermark-opacity">
-              Opacity
+              {t('dialogs.watermark.opacity')}
             </label>
             <input
               id="watermark-opacity"
@@ -292,7 +294,7 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
 
           <div style={sliderRowStyle}>
             <label style={labelStyle} htmlFor="watermark-size">
-              Font size
+              {t('dialogs.watermark.fontSize')}
             </label>
             <input
               id="watermark-size"
@@ -309,7 +311,7 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
 
           <div style={sliderRowStyle}>
             <label style={labelStyle} htmlFor="watermark-rotation">
-              Rotation
+              {t('dialogs.watermark.rotation')}
             </label>
             <input
               id="watermark-rotation"
@@ -324,10 +326,7 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
             <span style={valueStyle}>{rotation}°</span>
           </div>
 
-          <div style={hintStyle}>
-            The watermark sits behind page content, not clickable or selectable, and shows on every
-            page.
-          </div>
+          <div style={hintStyle}>{t('dialogs.watermark.hint')}</div>
         </div>
         <div style={footerStyle}>
           {current && (
@@ -340,11 +339,11 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
                 onClose();
               }}
             >
-              Remove
+              {t('dialogs.watermark.remove')}
             </button>
           )}
           <button type="button" style={secondaryBtnStyle} onClick={onClose}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -353,7 +352,7 @@ export function WatermarkDialog({ isOpen, onClose, current, onApply }: Watermark
             disabled={trimmed.length === 0}
             onClick={apply}
           >
-            Apply
+            {t('common.apply')}
           </button>
         </div>
       </div>

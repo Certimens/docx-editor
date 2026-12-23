@@ -171,7 +171,7 @@ export function PanelRail({
   const outlineShortcut = formatShortcut('Ctrl+Shift+H');
 
   return (
-    <aside style={railStyle} aria-label="Panels" data-testid="panel-rail">
+    <aside style={railStyle} aria-label={t('editor.panelRail.ariaLabel')} data-testid="panel-rail">
       {onToggleOutline && (
         <RailButton
           testId="rail-outline"
@@ -184,7 +184,9 @@ export function PanelRail({
       {onToggleComments && (
         <RailButton
           testId="rail-comments"
-          label={commentsVisible ? 'Hide comments' : 'Comments'}
+          label={
+            commentsVisible ? t('editor.panelRail.hideComments') : t('editor.panelRail.comments')
+          }
           icon="comment"
           active={!!commentsVisible}
           onClick={onToggleComments}
@@ -193,7 +195,7 @@ export function PanelRail({
       {onToggleHistory && (
         <RailButton
           testId="rail-history"
-          label={historyVisible ? 'Hide version history' : 'Version history'}
+          label={historyVisible ? t('editor.panelRail.hideHistory') : t('editor.panelRail.history')}
           icon="history"
           active={!!historyVisible}
           onClick={onToggleHistory}
@@ -202,7 +204,9 @@ export function PanelRail({
       {onToggleProperties && (
         <RailButton
           testId="rail-properties"
-          label={propertiesVisible ? 'Hide format panel' : 'Format'}
+          label={
+            propertiesVisible ? t('editor.panelRail.hideFormat') : t('editor.panelRail.format')
+          }
           icon="tune"
           active={!!propertiesVisible}
           onClick={onToggleProperties}
@@ -211,7 +215,7 @@ export function PanelRail({
       {onToggleWriter && (
         <RailButton
           testId="rail-writer"
-          label={writerVisible ? 'Hide Writing Assistant' : 'Writing Assistant'}
+          label={writerVisible ? t('editor.panelRail.hideWriter') : t('editor.panelRail.writer')}
           icon="auto_awesome"
           active={!!writerVisible}
           onClick={onToggleWriter}
@@ -220,7 +224,7 @@ export function PanelRail({
       {onToggleChat && (
         <RailButton
           testId="rail-chat"
-          label={chatVisible ? 'Hide chat' : 'Ask AI'}
+          label={chatVisible ? t('editor.panelRail.hideChat') : t('editor.panelRail.chat')}
           icon="chat_bubble_outline"
           active={!!chatVisible}
           onClick={onToggleChat}
@@ -229,7 +233,7 @@ export function PanelRail({
       {onToggleDocOps && (
         <RailButton
           testId="rail-docops"
-          label={docopsVisible ? 'Hide DocOps AI' : 'DocOps AI'}
+          label={docopsVisible ? t('editor.panelRail.hideDocOps') : t('editor.panelRail.docops')}
           icon="auto_awesome"
           active={!!docopsVisible}
           onClick={onToggleDocOps}

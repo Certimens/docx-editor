@@ -18,6 +18,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import { PanelState } from '../ui/PanelState';
+import { useTranslation } from '../../i18n';
 
 export interface ExploreDialogProps {
   isOpen: boolean;
@@ -184,6 +185,7 @@ async function explore(query: string, signal: AbortSignal): Promise<WikiResult> 
 }
 
 export function ExploreDialog({ isOpen, onClose, initialQuery, onCite }: ExploreDialogProps) {
+  const { t } = useTranslation();
   const [input, setInput] = useState(initialQuery ?? '');
   const [activeQuery, setActiveQuery] = useState<string | null>(initialQuery);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'not-found' | 'error'>(
@@ -246,16 +248,16 @@ export function ExploreDialog({ isOpen, onClose, initialQuery, onCite }: Explore
         className="ep-dialog-shell"
         style={dialogStyle}
         role="dialog"
-        aria-label="Explore"
+        aria-label={t('dialogs.explore.title')}
         data-testid="explore-dialog"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div style={headerStyle}>Explore</div>
+        <div style={headerStyle}>{t('dialogs.explore.title')}</div>
         <div style={bodyStyle}>
           <div style={lookupRowStyle}>
             <input
               type="text"
-              placeholder="Search Wikipedia"
+              placeholder={t('dialogs.explore.searchPlaceholder')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -272,25 +274,28 @@ export function ExploreDialog({ isOpen, onClose, initialQuery, onCite }: Explore
               disabled={input.trim().length === 0}
               onClick={submit}
             >
-              Search
+              {t('dialogs.explore.search')}
             </button>
           </div>
 
           {status === 'loading' && (
-            <PanelState kind="loading" message={`Searching for “${activeQuery ?? ''}”…`} />
+            <PanelState
+              kind="loading"
+              message={t('dialogs.explore.searching', { query: activeQuery ?? '' })}
+            />
           )}
           {status === 'not-found' && (
             <PanelState
               kind="error"
-              message={`No Wikipedia article found for “${activeQuery ?? ''}”.`}
-              hint="Try a more specific search term."
+              message={t('dialogs.explore.notFound', { query: activeQuery ?? '' })}
+              hint={t('dialogs.explore.notFoundHint')}
             />
           )}
           {status === 'error' && (
             <PanelState
               kind="error"
-              message="Couldn't reach Wikipedia."
-              hint="Check your connection and try again."
+              message={t('dialogs.explore.unreachable')}
+              hint={t('dialogs.explore.unreachableHint')}
               onRetry={() => setActiveQuery((q) => (q ? `${q}` : q))}
             />
           )}
@@ -311,7 +316,7 @@ export function ExploreDialog({ isOpen, onClose, initialQuery, onCite }: Explore
                   rel="noreferrer noopener"
                   data-testid="explore-open-link"
                 >
-                  Open in Wikipedia ↗
+                  {t('dialogs.explore.openIn')}
                 </a>
                 <button
                   type="button"
@@ -322,7 +327,7 @@ export function ExploreDialog({ isOpen, onClose, initialQuery, onCite }: Explore
                     onClose();
                   }}
                 >
-                  Cite this
+                  {t('dialogs.explore.cite')}
                 </button>
               </div>
             </>
@@ -330,7 +335,7 @@ export function ExploreDialog({ isOpen, onClose, initialQuery, onCite }: Explore
         </div>
         <div style={footerStyle}>
           <button type="button" style={secondaryBtnStyle} onClick={onClose}>
-            Close
+            {t('common.close')}
           </button>
         </div>
       </div>
