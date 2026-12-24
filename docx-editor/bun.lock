@@ -90,7 +90,7 @@
         "prosemirror-state": "^1.4.3",
         "prosemirror-tables": "^1.8.5",
         "prosemirror-transform": "^1.10.2",
-        "prosemirror-view": "^1.41.6",
+        "prosemirror-view": "^1.42.3",
       },
       "peerDependencies": {
         "prosemirror-commands": "^1.5.2",
@@ -101,7 +101,7 @@
         "prosemirror-state": "^1.4.3",
         "prosemirror-tables": "^1.8.5",
         "prosemirror-transform": "^1.10.2",
-        "prosemirror-view": "^1.32.7",
+        "prosemirror-view": "^1.42.3",
       },
     },
     "packages/docops": {
@@ -136,7 +136,7 @@
         "prosemirror-state": "^1.4.3",
         "prosemirror-tables": "^1.8.5",
         "prosemirror-transform": "^1.10.2",
-        "prosemirror-view": "^1.41.6",
+        "prosemirror-view": "^1.42.3",
         "y-prosemirror": "^1.2.0",
         "y-websocket": "^2.0.0",
         "yjs": "^13.6.0",
@@ -153,7 +153,7 @@
         "prosemirror-state": "^1.4.3",
         "prosemirror-tables": "^1.8.5",
         "prosemirror-transform": "^1.10.2",
-        "prosemirror-view": "^1.41.6",
+        "prosemirror-view": "^1.42.3",
         "react": "^18.0.0 || ^19.0.0",
         "react-dom": "^18.0.0 || ^19.0.0",
         "y-prosemirror": "^1.2.0",
@@ -178,7 +178,7 @@
         "@eigenpal/docx-core": "workspace:*",
       },
       "devDependencies": {
-        "prosemirror-view": "^1.41.6",
+        "prosemirror-view": "^1.42.3",
       },
       "peerDependencies": {
         "vue": "^3.0.0",
@@ -187,10 +187,10 @@
   },
   "overrides": {
     "@codemirror/language": "6.12.4",
-    "prosemirror-model": "1.25.4",
+    "prosemirror-model": "1.25.8",
     "prosemirror-state": "1.4.4",
     "prosemirror-transform": "1.12.0",
-    "prosemirror-view": "1.41.8",
+    "prosemirror-view": "1.42.3",
   },
   "packages": {
     "@alloc/quick-lru": ["@alloc/quick-lru@5.2.0", "", {}, "sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw=="],
@@ -1593,7 +1593,7 @@
 
     "prosemirror-keymap": ["prosemirror-keymap@1.2.3", "", { "dependencies": { "prosemirror-state": "1.4.4", "w3c-keyname": "2.2.8" } }, "sha512-4HucRlpiLd1IPQQXNqeo81BGtkY8Ai5smHhKW9jjPKRc2wQIxksg7Hl1tTI2IfT2B/LgX6bfYvXxEpJl7aKYKw=="],
 
-    "prosemirror-model": ["prosemirror-model@1.25.4", "", { "dependencies": { "orderedmap": "2.1.1" } }, "sha512-PIM7E43PBxKce8OQeezAs9j4TP+5yDpZVbuurd1h5phUxEKIu+G2a+EUZzIC5nS1mJktDJWzbqS23n1tsAf5QA=="],
+    "prosemirror-model": ["prosemirror-model@1.25.8", "", { "dependencies": { "orderedmap": "^2.0.0" } }, "sha512-BswA4BLSFEiORV6Vjj/yZBXDbos1zTEnhyeSSgT8psGFhstQS7UJ8/WOLiDos9Byaee27+tml0/DuMNxYR84zg=="],
 
     "prosemirror-state": ["prosemirror-state@1.4.4", "", { "dependencies": { "prosemirror-model": "1.25.4", "prosemirror-transform": "1.12.0", "prosemirror-view": "1.41.8" } }, "sha512-6jiYHH2CIGbCfnxdHbXZ12gySFY/fz/ulZE333G6bPqIZ4F+TXo9ifiR86nAHpWnfoNjOb3o5ESi7J8Uz1jXHw=="],
 
@@ -1601,7 +1601,7 @@
 
     "prosemirror-transform": ["prosemirror-transform@1.12.0", "", { "dependencies": { "prosemirror-model": "1.25.4" } }, "sha512-GxboyN4AMIsoHNtz5uf2r2Ru551i5hWeCMD6E2Ib4Eogqoub0NflniaBPVQ4MrGE5yZ8JV9tUHg9qcZTTrcN4w=="],
 
-    "prosemirror-view": ["prosemirror-view@1.41.8", "", { "dependencies": { "prosemirror-model": "1.25.4", "prosemirror-state": "1.4.4", "prosemirror-transform": "1.12.0" } }, "sha512-TnKDdohEatgyZNGCDWIdccOHXhYloJwbwU+phw/a23KBvJIR9lWQWW7WHHK3vBdOLDNuF7TaX98GObUZOWkOnA=="],
+    "prosemirror-view": ["prosemirror-view@1.42.3", "", { "dependencies": { "prosemirror-model": "^1.25.8", "prosemirror-state": "^1.0.0", "prosemirror-transform": "^1.1.0" } }, "sha512-oTN7EtH+CpwxU9NrwEYWd0UZ4JUx7l048l5A2Xppm4p/60isZYLnth9QVQmC3VRIvdrIWCxwZSd+Uz791G31/w=="],
 
     "protobufjs": ["protobufjs@7.6.4", "", { "dependencies": { "@protobufjs/aspromise": "^1.1.2", "@protobufjs/base64": "^1.1.2", "@protobufjs/codegen": "^2.0.5", "@protobufjs/eventemitter": "^1.1.1", "@protobufjs/fetch": "^1.1.1", "@protobufjs/float": "^1.0.2", "@protobufjs/path": "^1.1.2", "@protobufjs/pool": "^1.1.0", "@protobufjs/utf8": "^1.1.1", "@types/node": ">=13.7.0", "long": "^5.3.2" } }, "sha512-RJJPTTpvFfHcWLkIa2JFWK4XvtSzS0yEWDmunqHXli1h3JlkbcQZXDZdcWxv+JK3Xsl5/UFDPZ0iGm7DAengYw=="],
 
