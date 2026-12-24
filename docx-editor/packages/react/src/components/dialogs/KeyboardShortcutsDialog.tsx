@@ -13,10 +13,12 @@
  * - Keyboard shortcut to open (Ctrl+/)
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../../i18n';
 import type { TranslationKey } from '../../i18n';
 import { Dialog } from '../ui/Dialog';
+import { DisabledFeaturesContext } from '../features';
+import type { DocxFeatureId } from '../features';
 
 // ============================================================================
 // TYPES
@@ -44,6 +46,12 @@ export interface KeyboardShortcut {
   nameKey?: TranslationKey;
   /** Translation key for description (used internally) */
   descriptionKey?: TranslationKey;
+  /**
+   * The feature this shortcut belongs to. When the host switches that
+   * feature off (`features={{ onlineLookups: false }}`), the key combination
+   * does nothing, so the dialog does not list it.
+   */
+  feature?: DocxFeatureId;
 }
 
 /**
@@ -547,6 +555,7 @@ const DEFAULT_SHORTCUTS: KeyboardShortcut[] = [
     descriptionKey: 'dialogs.keyboardShortcuts.shortcuts.dictionaryDescription',
     keys: 'Ctrl+Shift+Y',
     category: 'editing',
+    feature: 'onlineLookups',
   },
   {
     id: 'cycle-mode',
@@ -583,6 +592,7 @@ const DEFAULT_SHORTCUTS: KeyboardShortcut[] = [
     descriptionKey: 'dialogs.keyboardShortcuts.shortcuts.documentOutlineDescription',
     keys: 'Ctrl+Shift+H',
     category: 'view',
+    feature: 'outline',
   },
   {
     id: 'page-break',
@@ -731,6 +741,8 @@ export const KeyboardShortcutsDialog: React.FC<KeyboardShortcutsDialogProps> = (
   const [searchQuery, setSearchQuery] = useState('');
 
   // Merge custom shortcuts with defaults
+  const disabledFeatures = useContext(DisabledFeaturesContext);
+
   const allShortcuts = useMemo(() => {
     const merged = [...DEFAULT_SHORTCUTS];
     for (const custom of customShortcuts) {
@@ -741,8 +753,8 @@ export const KeyboardShortcutsDialog: React.FC<KeyboardShortcutsDialogProps> = (
         merged.push(custom);
       }
     }
-    return merged;
-  }, [customShortcuts]);
+    return withoutDisabledFeatures(merged, disabledFeatures);
+  }, [customShortcuts, disabledFeatures]);
 
   // Filter shortcuts by search query (searches translated name/description)
   const filteredShortcuts = useMemo(() => {
@@ -972,6 +984,18 @@ export function useKeyboardShortcutsDialog(
 // ============================================================================
 // UTILITY FUNCTIONS
 // ============================================================================
+
+/**
+ * The shortcuts that still do something: those bound to a feature the
+ * host switched off are dropped, the same way the menus drop the entry.
+ */
+export function withoutDisabledFeatures(
+  shortcuts: KeyboardShortcut[],
+  disabledFeatures: ReadonlySet<string>
+): KeyboardShortcut[] {
+  if (disabledFeatures.size === 0) return shortcuts;
+  return shortcuts.filter((s) => !s.feature || !disabledFeatures.has(s.feature));
+}
 
 /**
  * Get all default shortcuts
