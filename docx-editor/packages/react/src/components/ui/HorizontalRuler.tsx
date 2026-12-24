@@ -19,6 +19,7 @@ import type { CSSProperties } from 'react';
 import type { SectionProperties, TabStop } from '@eigenpal/docx-core/types/document';
 import { twipsToPixels, pixelsToTwips, formatPx } from '@eigenpal/docx-core/utils';
 import { useTranslation } from '../../i18n';
+import type { TranslationKey } from '../../i18n';
 
 // ============================================================================
 // TYPES
@@ -619,6 +620,14 @@ interface TabStopMarkerProps {
   onDoubleClick: () => void;
 }
 
+const TAB_ALIGNMENT_KEYS: Record<string, TranslationKey> = {
+  left: 'ruler.tabAlignment.left',
+  center: 'ruler.tabAlignment.center',
+  right: 'ruler.tabAlignment.right',
+  decimal: 'ruler.tabAlignment.decimal',
+  bar: 'ruler.tabAlignment.bar',
+};
+
 const TAB_SYMBOLS: Record<string, string> = {
   left: 'L',
   center: 'C',
@@ -632,6 +641,7 @@ function TabStopMarker({
   positionPx,
   onDoubleClick,
 }: TabStopMarkerProps): React.ReactElement {
+  const { t } = useTranslation();
   return (
     <div
       style={{
@@ -653,7 +663,10 @@ function TabStopMarker({
         e.stopPropagation();
         onDoubleClick();
       }}
-      title={`${tabStop.alignment} tab at ${(tabStop.position / 1440).toFixed(2)}"`}
+      title={t('ruler.tabStop', {
+        alignment: t(TAB_ALIGNMENT_KEYS[tabStop.alignment] ?? 'ruler.tabAlignment.left'),
+        position: (tabStop.position / 1440).toFixed(2),
+      })}
     >
       {TAB_SYMBOLS[tabStop.alignment] || 'L'}
     </div>

@@ -1684,6 +1684,16 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
 
     const { t } = useTranslation();
 
+    // Tooltips of the page regions edited in place. The painter lives in the
+    // core package and knows no locale, so it is handed the strings.
+    const headerHint = t('pagedEditor.editHints.header');
+    const footerHint = t('pagedEditor.editHints.footer');
+    const footnoteHint = t('pagedEditor.editHints.footnote');
+    const editHints = useMemo(
+      () => ({ header: headerHint, footer: footerHint, footnote: footnoteHint }),
+      [headerHint, footerHint, footnoteHint]
+    );
+
     // Smart-chip menu items. Selecting one dispatches the matching insertion on
     // the hidden PM view, then refocuses so typing continues seamlessly.
     const smartChipItems = useMemo<SmartChipMenuItem[]>(() => {
@@ -2380,6 +2390,7 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
               footnotesByPage: footnotesByPage?.size ? footnotesByPage : undefined,
               resolvedCommentIds,
               wordCompat,
+              editHints,
             } as RenderPageOptions & {
               pageGap?: number;
               blockLookup?: BlockLookup;
@@ -2505,6 +2516,7 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
         document,
         resolvedCommentIds,
         getScrollContainer,
+        editHints,
       ]
     );
 

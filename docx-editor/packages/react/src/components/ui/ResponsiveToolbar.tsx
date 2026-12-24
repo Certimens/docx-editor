@@ -18,6 +18,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, CSSProperties } from 'react';
+import { useTranslation } from '../../i18n';
 
 // ============================================================================
 // TYPES
@@ -347,6 +348,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
   backgroundColor = 'var(--doc-toolbar-bg)',
   borderBottom = '1px solid var(--doc-border)',
 }) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const overflowButtonRef = useRef<HTMLButtonElement>(null);
   const [isOverflowOpen, setIsOverflowOpen] = useState(false);
@@ -377,7 +379,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
       type="button"
       className="docx-responsive-toolbar-overflow-button"
       onClick={toggleOverflow}
-      aria-label={`Show ${allOverflowItems.length} more options`}
+      aria-label={t('toolbar.showMoreOptions', { count: allOverflowItems.length })}
       aria-expanded={isOverflowOpen}
       aria-haspopup="menu"
       style={{

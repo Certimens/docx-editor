@@ -3,7 +3,9 @@
  */
 
 import { describe, test, expect } from 'bun:test';
-import { checkText } from './rules';
+import { checkText, setGrammarMessageFormatter } from './rules';
+import en from '../../../i18n/en.json';
+import fr from '../../../i18n/fr.json';
 
 /** Convenience: the substrings the engine flagged, in order. */
 function flagged(text: string): string[] {
@@ -56,5 +58,41 @@ describe('grammar rules — catches', () => {
     const out = checkText('Wait , what ?');
     expect(out.length).toBeGreaterThanOrEqual(2);
     expect(fixes('Wait , what ?')).toContain(',');
+  });
+});
+
+describe('grammar messages — translation', () => {
+  test('are English until a formatter is supplied, and again after null', () => {
+    expect(checkText('This is a apple.')[0].message).toBe(
+      'Use “an” before a word that starts with a vowel sound.'
+    );
+    setGrammarMessageFormatter((id, values) => `${id}:${JSON.stringify(values ?? {})}`);
+    try {
+      expect(checkText('This is a apple.')[0].message).toBe('useAn:{}');
+      expect(checkText('It is an banana.')[0].message).toBe('useA:{}');
+      expect(checkText('the the cat')[0].message).toBe('repeatedWord:{"word":"the"}');
+      expect(checkText('then i left')[0].message).toBe('capitalI:{}');
+      expect(checkText('I could of gone')[0].message).toBe(
+        'didYouMean:{"suggestion":"could have"}'
+      );
+      expect(checkText('Wait , what')[0].message).toBe('spaceBeforePunctuation:{}');
+    } finally {
+      setGrammarMessageFormatter(null);
+    }
+    expect(checkText('the the cat')[0].message).toBe('Repeated word “the”.');
+  });
+
+  test('every message id has an English and a French sentence in the locale files', () => {
+    for (const id of [
+      'useAn',
+      'useA',
+      'repeatedWord',
+      'capitalI',
+      'didYouMean',
+      'spaceBeforePunctuation',
+    ] as const) {
+      expect(typeof en.grammar.rules[id]).toBe('string');
+      expect(typeof fr.grammar.rules[id]).toBe('string');
+    }
   });
 });

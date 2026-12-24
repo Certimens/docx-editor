@@ -125,7 +125,7 @@ export function FocusModeBar({ wordCount, isActive }: FocusModeBarProps) {
         <span style={dotStyle}>·</span>
         <span>
           {wordCount < 50
-            ? '< 1 min'
+            ? t('focusMode.underOneMinute')
             : t('statusBar.readingTime', { minutes: readMinutes(wordCount) })}
         </span>
         <span style={dotStyle}>·</span>

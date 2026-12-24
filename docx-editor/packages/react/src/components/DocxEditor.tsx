@@ -283,7 +283,12 @@ import {
   onSpellDictionaryLoaded,
   type SpellCheckConfig,
 } from '../lib/spellcheck/service';
-import { getGrammarCheckerImpl, isGrammarEnabled, setGrammarEnabled } from '../lib/grammar/service';
+import {
+  getGrammarCheckerImpl,
+  isGrammarEnabled,
+  setGrammarEnabled,
+  setGrammarMessages,
+} from '../lib/grammar/service';
 import { SpellSuggestionsMenu } from './SpellSuggestionsMenu';
 import { GrammarSuggestionsMenu } from './GrammarSuggestionsMenu';
 import { bootWriterController, getWriterWorkerUrl, useWriterState } from '../lib/writer/controller';
@@ -3432,6 +3437,11 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // The rules explain a match in the interface language.
+  useEffect(() => {
+    setGrammarMessages((id, values) => t(`grammar.rules.${id}`, values));
+    return () => setGrammarMessages(null);
+  }, [t]);
   const handlePreferenceChange = useCallback(
     <K extends keyof EditorPreferences>(key: K, value: EditorPreferences[K]) => {
       setEditorPreference(key, value);

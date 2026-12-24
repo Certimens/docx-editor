@@ -135,7 +135,8 @@
     "grammarCheck": "Vérification grammaticale",
     "imageWrap": {
       "current": "Habillage actuel"
-    }
+    },
+    "showMoreOptions": "{count, plural, =1 {Afficher 1 option supplémentaire} other {Afficher # options supplémentaires}}"
   },
   "suggestingBanner": {
     "title": "Suggestion",
@@ -372,7 +373,8 @@
       "fileTooLarge": "L’image est trop volumineuse (10 Mo maximum)",
       "readFailed": "Impossible de lire le fichier image",
       "loadFailed": "Impossible de charger l’image",
-      "preview": "Aperçu"
+      "preview": "Aperçu",
+      "previewAlt": "Aperçu"
     },
     "insertSymbol": {
       "title": "Insérer un symbole",
@@ -614,7 +616,7 @@
       "pages": "Pages",
       "words": "Mots",
       "characters": "Caractères",
-      "charactersNoSpaces": "Caractères espaces non comprises",
+      "charactersNoSpaces": "Caractères (espaces non comprises)",
       "paragraphs": "Paragraphes",
       "readingTime": "Temps de lecture"
     },
@@ -1134,7 +1136,7 @@
   },
   "statusBar": {
     "readingTime": "~{minutes} min de lecture",
-    "readingTimeAria": "Durée de lecture estimée : {minutes} minutes",
+    "readingTimeAria": "Durée de lecture estimée : {minutes} min",
     "readabilityUnknown": "Lisibilité : —",
     "charUnit": "{count, plural, =1 {caractère} other {caractères}}",
     "documentStatus": "État du document",
@@ -1167,7 +1169,8 @@
     "showDetails": "Afficher le détail",
     "hideDetails": "Masquer le détail",
     "unsavedChanges": "Des modifications ne sont pas enregistrées. Voulez-vous vraiment quitter la page ?",
-    "couldntLoadDocument": "Impossible de charger le document"
+    "couldntLoadDocument": "Impossible de charger le document",
+    "loadingElapsed": "{seconds} s écoulées"
   },
   "table": {
     "insertRowAbove": "Insérer une ligne au-dessus",
@@ -1346,7 +1349,15 @@
     "leftIndent": "Retrait à gauche",
     "rightIndent": "Retrait à droite",
     "topMargin": "Marge du haut",
-    "bottomMargin": "Marge du bas"
+    "bottomMargin": "Marge du bas",
+    "tabStop": "Taquet {alignment} à {position} po",
+    "tabAlignment": {
+      "left": "gauche",
+      "center": "centré",
+      "right": "droit",
+      "decimal": "décimal",
+      "bar": "barre"
+    }
   },
   "print": {
     "label": "Imprimer",
@@ -1650,6 +1661,11 @@
     "endnoteSection": {
       "editHint": "Double-cliquez pour modifier la note de fin"
     },
+    "editHints": {
+      "header": "Double-cliquez pour modifier l’en-tête",
+      "footer": "Double-cliquez pour modifier le pied de page",
+      "footnote": "Double-cliquez pour modifier la note de bas de page"
+    },
     "imageChip": {
       "ariaLabel": "Mettre en forme l’image"
     },
@@ -1694,7 +1710,8 @@
     "refinePlaceholder": "Ajuster — p. ex. ordre chronologique, plus concis",
     "cancelRefine": "Annuler l’ajustement",
     "tryAgain": "Réessayer",
-    "insertBelow": "Insérer en dessous"
+    "insertBelow": "Insérer en dessous",
+    "emptySelection": "(sélection vide)"
   },
   "autosaveBanner": {
     "from": "de",
@@ -1706,7 +1723,15 @@
     "daysAgo": "il y a {count, plural, =1 {# jour} other {# jours}}"
   },
   "grammar": {
-    "suggestionAriaLabel": "Suggestion grammaticale"
+    "suggestionAriaLabel": "Suggestion grammaticale",
+    "rules": {
+      "useAn": "En anglais, employez « an » devant un mot qui commence par un son vocalique.",
+      "useA": "En anglais, employez « a » devant un mot qui commence par un son consonantique.",
+      "repeatedWord": "Mot répété : « {word} ».",
+      "capitalI": "En anglais, le pronom « I » prend toujours la majuscule.",
+      "didYouMean": "Vouliez-vous écrire « {suggestion} » ?",
+      "spaceBeforePunctuation": "Supprimez l’espace avant le signe de ponctuation."
+    }
   },
   "panelRail": {
     "ariaLabel": "Panneaux",
@@ -1757,7 +1782,9 @@
       "modeDisabled": "Les comptes ne sont pas activés sur ce serveur.",
       "badBody": "Veuillez saisir un nom d’utilisateur et un mot de passe.",
       "generic": "Une erreur est survenue. Veuillez réessayer."
-    }
+    },
+    "signOut": "Se déconnecter",
+    "signingOut": "Déconnexion…"
   },
   "markdownEditor": {
     "headingTitle": "Titre (## )",
@@ -1894,6 +1921,11 @@
   },
   "focusMode": {
     "escKey": "Échap",
-    "toExit": "pour quitter"
+    "toExit": "pour quitter",
+    "underOneMinute": "< 1 min"
+  },
+  "plugins": {
+    "showPanel": "Afficher {name}",
+    "hidePanel": "Masquer {name}"
   }
 }

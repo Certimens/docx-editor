@@ -135,7 +135,8 @@
     "grammarCheck": "Grammar check",
     "imageWrap": {
       "current": "Current wrapping"
-    }
+    },
+    "showMoreOptions": "{count, plural, =1 {Show 1 more option} other {Show # more options}}"
   },
   "suggestingBanner": {
     "title": "Suggesting",
@@ -372,7 +373,8 @@
       "fileTooLarge": "Image file is too large (max 10MB)",
       "readFailed": "Failed to read image file",
       "loadFailed": "Failed to load image",
-      "preview": "Preview"
+      "preview": "Preview",
+      "previewAlt": "Preview"
     },
     "insertSymbol": {
       "title": "Insert Symbol",
@@ -1167,7 +1169,8 @@
     "showDetails": "Show details",
     "hideDetails": "Hide details",
     "unsavedChanges": "You have unsaved changes. Are you sure you want to leave?",
-    "couldntLoadDocument": "Couldn’t load the document"
+    "couldntLoadDocument": "Couldn’t load the document",
+    "loadingElapsed": "{seconds}s elapsed"
   },
   "table": {
     "insertRowAbove": "Insert row above",
@@ -1346,7 +1349,15 @@
     "leftIndent": "Left indent",
     "rightIndent": "Right indent",
     "topMargin": "Top margin",
-    "bottomMargin": "Bottom margin"
+    "bottomMargin": "Bottom margin",
+    "tabStop": "{alignment} tab at {position}″",
+    "tabAlignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right",
+      "decimal": "Decimal",
+      "bar": "Bar"
+    }
   },
   "print": {
     "label": "Print",
@@ -1650,6 +1661,11 @@
     "endnoteSection": {
       "editHint": "Double-click to edit endnote"
     },
+    "editHints": {
+      "header": "Double-click to edit header",
+      "footer": "Double-click to edit footer",
+      "footnote": "Double-click to edit footnote"
+    },
     "imageChip": {
       "ariaLabel": "Format image"
     },
@@ -1694,7 +1710,8 @@
     "refinePlaceholder": "Refine — e.g. make it chronological, more concise",
     "cancelRefine": "Cancel refine",
     "tryAgain": "Try again",
-    "insertBelow": "Insert below"
+    "insertBelow": "Insert below",
+    "emptySelection": "(empty selection)"
   },
   "autosaveBanner": {
     "from": "from",
@@ -1706,7 +1723,15 @@
     "daysAgo": "{count, plural, =1 {# day ago} other {# days ago}}"
   },
   "grammar": {
-    "suggestionAriaLabel": "Grammar suggestion"
+    "suggestionAriaLabel": "Grammar suggestion",
+    "rules": {
+      "useAn": "Use “an” before a word that starts with a vowel sound.",
+      "useA": "Use “a” before a word that starts with a consonant sound.",
+      "repeatedWord": "Repeated word “{word}”.",
+      "capitalI": "The pronoun “I” is always capitalized.",
+      "didYouMean": "Did you mean “{suggestion}”?",
+      "spaceBeforePunctuation": "Remove the space before the punctuation."
+    }
   },
   "panelRail": {
     "ariaLabel": "Panels",
@@ -1757,7 +1782,9 @@
       "modeDisabled": "Accounts aren’t enabled on this server.",
       "badBody": "Please enter a username and password.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
   },
   "markdownEditor": {
     "headingTitle": "Heading (## )",
@@ -1894,6 +1921,11 @@
   },
   "focusMode": {
     "escKey": "Esc",
-    "toExit": "to exit"
+    "toExit": "to exit",
+    "underOneMinute": "< 1 min"
+  },
+  "plugins": {
+    "showPanel": "Show {name}",
+    "hidePanel": "Hide {name}"
   }
 }

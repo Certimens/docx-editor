@@ -443,7 +443,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
       aria-valuemax={100}
       aria-valuenow={variant === 'progress' ? progress : undefined}
       aria-busy="true"
-      aria-label={message || 'Loading'}
+      aria-label={message || t('loading.label')}
     >
       {content}
     </div>

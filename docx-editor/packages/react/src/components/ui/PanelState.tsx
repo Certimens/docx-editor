@@ -20,6 +20,7 @@
 
 import type { CSSProperties } from 'react';
 import { MaterialSymbol } from './MaterialSymbol';
+import { useTranslation } from '../../i18n';
 
 export interface PanelStateProps {
   kind: 'empty' | 'loading' | 'error';
@@ -81,6 +82,7 @@ const SPINNER_STYLE: CSSProperties = {
 };
 
 export function PanelState({ kind, message, hint, onRetry, icon, style }: PanelStateProps) {
+  const { t } = useTranslation();
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
@@ -97,7 +99,7 @@ export function PanelState({ kind, message, hint, onRetry, icon, style }: PanelS
       {hint && <div style={HINT_STYLE}>{hint}</div>}
       {kind === 'error' && onRetry && (
         <button type="button" style={RETRY_STYLE} onClick={onRetry} data-testid="panel-state-retry">
-          Retry
+          {t('common.retry')}
         </button>
       )}
     </div>

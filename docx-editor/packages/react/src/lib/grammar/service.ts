@@ -13,7 +13,8 @@
  * extension and UI are unaffected.
  */
 import type { GrammarChecker, GrammarMatch } from '@eigenpal/docx-core/prosemirror/extensions';
-import { checkText } from './rules';
+import { checkText, setGrammarMessageFormatter } from './rules';
+import type { GrammarMessageFormatter } from './rules';
 
 let enabled = false;
 let version = 0;
@@ -49,4 +50,14 @@ export function getGrammarCheckerImpl(): GrammarChecker {
     check: (text: string) => (enabled ? checkImpl(text) : []),
     version: getGrammarVersion,
   };
+}
+
+/**
+ * Hand the rules the editor's translator, so a match is explained in the
+ * interface language. Bumps the version: the sentences are baked into the
+ * decorations, so they are recomputed.
+ */
+export function setGrammarMessages(formatter: GrammarMessageFormatter | null): void {
+  setGrammarMessageFormatter(formatter);
+  version += 1;
 }

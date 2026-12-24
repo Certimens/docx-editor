@@ -135,7 +135,8 @@
       "current": null
     },
     "showRuler": null,
-    "spellCheck": null
+    "spellCheck": null,
+    "showMoreOptions": null
   },
   "formattingBar": {
     "groups": {
@@ -367,7 +368,8 @@
       "fileTooLarge": "Arquivo de imagem muito grande (máx. 10MB)",
       "readFailed": "Falha ao ler arquivo de imagem",
       "loadFailed": "Falha ao carregar imagem",
-      "preview": "Visualizar"
+      "preview": "Visualizar",
+      "previewAlt": null
     },
     "insertSymbol": {
       "title": "Inserir símbolo",
@@ -1116,7 +1118,8 @@
     "showDetails": "Mostrar detalhes",
     "hideDetails": "Ocultar detalhes",
     "unsavedChanges": "Você tem alterações não salvas. Tem certeza que deseja sair?",
-    "couldntLoadDocument": "Não foi possível carregar o documento"
+    "couldntLoadDocument": "Não foi possível carregar o documento",
+    "loadingElapsed": null
   },
   "table": {
     "insertRowAbove": "Inserir linha acima",
@@ -1295,7 +1298,15 @@
     "leftIndent": "Recuo esquerdo",
     "rightIndent": "Recuo direito",
     "topMargin": "Margem superior",
-    "bottomMargin": "Margem inferior"
+    "bottomMargin": "Margem inferior",
+    "tabAlignment": {
+      "bar": null,
+      "center": null,
+      "decimal": null,
+      "left": null,
+      "right": null
+    },
+    "tabStop": null
   },
   "print": {
     "label": "Imprimir",
@@ -1659,6 +1670,11 @@
     "textBoxChip": {
       "ariaLabel": "Formatar caixa de texto",
       "dragToMove": "Arrastar para mover"
+    },
+    "editHints": {
+      "footer": null,
+      "footnote": null,
+      "header": null
     }
   },
   "signing": {
@@ -1694,7 +1710,8 @@
     "refinePlaceholder": "Refinar — ex.: deixar cronológico, mais conciso",
     "cancelRefine": "Cancelar refinamento",
     "tryAgain": "Tentar novamente",
-    "insertBelow": "Inserir abaixo"
+    "insertBelow": "Inserir abaixo",
+    "emptySelection": null
   },
   "autosaveBanner": {
     "from": "de",
@@ -1706,7 +1723,15 @@
     "momentsAgo": null
   },
   "grammar": {
-    "suggestionAriaLabel": "Sugestão de gramática"
+    "suggestionAriaLabel": "Sugestão de gramática",
+    "rules": {
+      "capitalI": null,
+      "didYouMean": null,
+      "repeatedWord": null,
+      "spaceBeforePunctuation": null,
+      "useA": null,
+      "useAn": null
+    }
   },
   "panelRail": {
     "ariaLabel": "Painéis",
@@ -1757,7 +1782,9 @@
       "modeDisabled": "Contas não estão habilitadas neste servidor.",
       "badBody": "Informe um usuário e uma senha.",
       "generic": "Algo deu errado. Tente novamente."
-    }
+    },
+    "signOut": null,
+    "signingOut": null
   },
   "markdownEditor": {
     "headingTitle": "Título (## )",
@@ -1894,6 +1921,11 @@
   },
   "focusMode": {
     "escKey": null,
-    "toExit": null
+    "toExit": null,
+    "underOneMinute": null
+  },
+  "plugins": {
+    "hidePanel": null,
+    "showPanel": null
   }
 }

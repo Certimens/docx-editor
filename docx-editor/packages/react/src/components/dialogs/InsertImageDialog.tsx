@@ -548,7 +548,11 @@ export function InsertImageDialog({
         >
           {imageData ? (
             <div style={PREVIEW_CONTAINER_STYLE}>
-              <img src={imageData.src} alt={altText || 'Preview'} style={PREVIEW_IMAGE_STYLE} />
+              <img
+                src={imageData.src}
+                alt={altText || t('dialogs.insertImage.previewAlt')}
+                style={PREVIEW_IMAGE_STYLE}
+              />
             </div>
           ) : (
             <>

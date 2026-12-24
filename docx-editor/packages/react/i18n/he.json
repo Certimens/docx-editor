@@ -135,7 +135,8 @@
       "current": null
     },
     "showRuler": null,
-    "spellCheck": null
+    "spellCheck": null,
+    "showMoreOptions": null
   },
   "formattingBar": {
     "groups": {
@@ -367,7 +368,8 @@
       "fileTooLarge": "קובץ התמונה גדול מדי (מקסימום 10MB)",
       "readFailed": "קריאת קובץ התמונה נכשלה",
       "loadFailed": "טעינת התמונה נכשלה",
-      "preview": "תצוגה מקדימה"
+      "preview": "תצוגה מקדימה",
+      "previewAlt": null
     },
     "insertSymbol": {
       "title": "הוסף סימן",
@@ -1116,7 +1118,8 @@
     "showDetails": "הצג פרטים",
     "hideDetails": "הסתר פרטים",
     "unsavedChanges": "יש לך שינויים שלא נשמרו. האם אתה בטוח שברצונך לצאת?",
-    "couldntLoadDocument": null
+    "couldntLoadDocument": null,
+    "loadingElapsed": null
   },
   "table": {
     "insertRowAbove": "הוסף שורה מעל",
@@ -1295,7 +1298,15 @@
     "leftIndent": "כניסה שמאלית",
     "rightIndent": "כניסה ימנית",
     "topMargin": "שוליים עליונים",
-    "bottomMargin": "שוליים תחתונים"
+    "bottomMargin": "שוליים תחתונים",
+    "tabAlignment": {
+      "bar": null,
+      "center": null,
+      "decimal": null,
+      "left": null,
+      "right": null
+    },
+    "tabStop": null
   },
   "print": {
     "label": "הדפסה",
@@ -1656,7 +1667,8 @@
     "summary": null,
     "tone": null,
     "tryAgain": null,
-    "waiting": null
+    "waiting": null,
+    "emptySelection": null
   },
   "auth": {
     "alreadyHaveAccount": null,
@@ -1680,7 +1692,9 @@
     "signIn": null,
     "signInHeading": null,
     "signingIn": null,
-    "username": null
+    "username": null,
+    "signOut": null,
+    "signingOut": null
   },
   "autosaveBanner": {
     "agoRestore": null,
@@ -1692,7 +1706,15 @@
     "momentsAgo": null
   },
   "grammar": {
-    "suggestionAriaLabel": null
+    "suggestionAriaLabel": null,
+    "rules": {
+      "capitalI": null,
+      "didYouMean": null,
+      "repeatedWord": null,
+      "spaceBeforePunctuation": null,
+      "useA": null,
+      "useAn": null
+    }
   },
   "markdownEditor": {
     "blockquoteTitle": null,
@@ -1728,6 +1750,11 @@
     "textBoxChip": {
       "ariaLabel": null,
       "dragToMove": null
+    },
+    "editHints": {
+      "footer": null,
+      "footnote": null,
+      "header": null
     }
   },
   "panelRail": {
@@ -1894,6 +1921,11 @@
   },
   "focusMode": {
     "escKey": null,
-    "toExit": null
+    "toExit": null,
+    "underOneMinute": null
+  },
+  "plugins": {
+    "hidePanel": null,
+    "showPanel": null
   }
 }

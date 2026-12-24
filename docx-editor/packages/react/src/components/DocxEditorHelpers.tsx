@@ -87,7 +87,7 @@ export function DefaultLoadingIndicator(): React.ReactElement {
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {seconds}s elapsed
+          {t('errors.loadingElapsed', { seconds })}
         </div>
       )}
     </div>

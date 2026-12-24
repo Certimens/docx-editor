@@ -15,6 +15,43 @@
  */
 import type { GrammarMatch } from '@eigenpal/docx-core/prosemirror/extensions';
 
+/** The explanations a rule can attach to a match. */
+export type GrammarMessageId =
+  | 'useAn'
+  | 'useA'
+  | 'repeatedWord'
+  | 'capitalI'
+  | 'didYouMean'
+  | 'spaceBeforePunctuation';
+
+/** Turns a message id and its values into the sentence shown to the writer. */
+export type GrammarMessageFormatter = (
+  id: GrammarMessageId,
+  values?: Record<string, string>
+) => string;
+
+const ENGLISH_MESSAGES: Record<GrammarMessageId, (values: Record<string, string>) => string> = {
+  useAn: () => 'Use “an” before a word that starts with a vowel sound.',
+  useA: () => 'Use “a” before a word that starts with a consonant sound.',
+  repeatedWord: (v) => `Repeated word “${v.word}”.`,
+  capitalI: () => 'The pronoun “I” is always capitalized.',
+  didYouMean: (v) => `Did you mean “${v.suggestion}”?`,
+  spaceBeforePunctuation: () => 'Remove the space before the punctuation.',
+};
+
+const englishMessage: GrammarMessageFormatter = (id, values = {}) => ENGLISH_MESSAGES[id](values);
+
+let message: GrammarMessageFormatter = englishMessage;
+
+/**
+ * The rules explain themselves in English unless the editor hands them its
+ * translator; `null` restores the English wording. Matches already produced
+ * keep the sentence they were given.
+ */
+export function setGrammarMessageFormatter(formatter: GrammarMessageFormatter | null): void {
+  message = formatter ?? englishMessage;
+}
+
 /** Preserve the capitalisation pattern of `sample` onto `word`. */
 function matchCase(word: string, sample: string): string {
   if (sample.length > 0 && sample[0] === sample[0].toUpperCase()) {
@@ -39,14 +76,14 @@ function articleRule(text: string): GrammarMatch[] {
       out.push({
         start: articleStart,
         end: articleEnd,
-        message: 'Use “an” before a word that starts with a vowel sound.',
+        message: message('useAn'),
         replacements: [matchCase('an', article)],
       });
     } else if (lower === 'an' && !'aeiouh'.includes(next)) {
       out.push({
         start: articleStart,
         end: articleEnd,
-        message: 'Use “a” before a word that starts with a consonant sound.',
+        message: message('useA'),
         replacements: [matchCase('a', article)],
       });
     }
@@ -65,7 +102,7 @@ function doubledWordRule(text: string): GrammarMatch[] {
     out.push({
       start: m.index,
       end: m.index + m[0].length,
-      message: `Repeated word “${m[1]}”.`,
+      message: message('repeatedWord', { word: m[1] }),
       replacements: [m[1]],
     });
     // Step back so "word word word" reports the second pair too.
@@ -85,7 +122,7 @@ function loneIRule(text: string): GrammarMatch[] {
     out.push({
       start,
       end: start + 1,
-      message: 'The pronoun “I” is always capitalized.',
+      message: message('capitalI'),
       replacements: ['I'],
     });
   }
@@ -102,7 +139,7 @@ function ofHaveRule(text: string): GrammarMatch[] {
     out.push({
       start: m.index,
       end: m.index + m[0].length,
-      message: `Did you mean “${fix}”?`,
+      message: message('didYouMean', { suggestion: fix }),
       replacements: [fix],
     });
   }
@@ -118,7 +155,7 @@ function spaceBeforePunctRule(text: string): GrammarMatch[] {
     out.push({
       start: m.index,
       end: m.index + m[0].length,
-      message: 'Remove the space before the punctuation.',
+      message: message('spaceBeforePunctuation'),
       replacements: [m[1]],
     });
   }

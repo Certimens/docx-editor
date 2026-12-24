@@ -307,7 +307,7 @@ const CustomPromptDialog: React.FC<CustomPromptDialogProps> = ({
     >
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: '8px', fontSize: '12px', color: 'var(--doc-text-muted)' }}>
-          Selected: "{selectedText.slice(0, 50)}
+          {t('contextMenu.selected')} "{selectedText.slice(0, 50)}
           {selectedText.length > 50 ? '...' : ''}"
         </div>
         <input

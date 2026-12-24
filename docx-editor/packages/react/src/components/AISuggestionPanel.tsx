@@ -196,12 +196,14 @@ export function AISuggestionPanel({
     return () => document.removeEventListener('keydown', onKey);
   }, [onAccept, onReject, suggestion, busy]);
 
-  const title = mode === 'rewrite' ? t('contextMenu.rewriteWithAi') : t('contextMenu.summarizeWithAi');
+  const title =
+    mode === 'rewrite' ? t('contextMenu.rewriteWithAi') : t('contextMenu.summarizeWithAi');
   // Accept stages the change as a tracked suggestion (deletion +
   // insertion marks) — the doc body shows it with the standard
   // red-strike / green-underline UI so the user can Accept / Reject
   // it permanently through the existing tracked-change controls.
-  const acceptLabel = mode === 'rewrite' ? t('aiSuggestion.suggestReplacement') : t('aiSuggestion.suggestInsert');
+  const acceptLabel =
+    mode === 'rewrite' ? t('aiSuggestion.suggestReplacement') : t('aiSuggestion.suggestInsert');
 
   const footer = (
     <div style={footerStyle}>
@@ -258,7 +260,7 @@ export function AISuggestionPanel({
         <section>
           <p style={sectionHeadingStyle}>{t('aiSuggestion.source')}</p>
           <div style={sourceCardStyle} data-testid="ai-original-pane">
-            {original || <em>(empty selection)</em>}
+            {original || <em>{t('aiSuggestion.emptySelection')}</em>}
           </div>
         </section>
 

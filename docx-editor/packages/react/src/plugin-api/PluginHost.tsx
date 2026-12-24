@@ -21,6 +21,7 @@ import {
   cloneElement,
 } from 'react';
 import { TextSelection } from 'prosemirror-state';
+import { useTranslation } from '../i18n';
 import type { EditorView } from 'prosemirror-view';
 import type { Plugin as ProseMirrorPlugin } from 'prosemirror-state';
 import { PluginLifecycleManager, injectStyles as coreInjectStyles } from '@eigenpal/docx-core';
@@ -212,6 +213,7 @@ export const PluginHost = forwardRef<PluginHostRef, PluginHostProps>(function Pl
   { plugins, children, className = '' },
   ref
 ) {
+  const { t } = useTranslation();
   // Editor view reference
   const [editorView, setEditorView] = useState<EditorView | null>(null);
 
@@ -522,8 +524,12 @@ export const PluginHost = forwardRef<PluginHostRef, PluginHostProps>(function Pl
             <button
               className="plugin-panel-toggle"
               onClick={() => togglePanelCollapsed(plugin.id)}
-              title={isCollapsed ? `Show ${plugin.name}` : `Hide ${plugin.name}`}
-              aria-label={isCollapsed ? `Show ${plugin.name}` : `Hide ${plugin.name}`}
+              title={t(isCollapsed ? 'plugins.showPanel' : 'plugins.hidePanel', {
+                name: plugin.name,
+              })}
+              aria-label={t(isCollapsed ? 'plugins.showPanel' : 'plugins.hidePanel', {
+                name: plugin.name,
+              })}
             >
               <span className="plugin-panel-toggle-icon">{isCollapsed ? '‹' : '›'}</span>
             </button>
@@ -685,8 +691,12 @@ export const PluginHost = forwardRef<PluginHostRef, PluginHostProps>(function Pl
           <button
             className="plugin-panel-toggle"
             onClick={() => togglePanelCollapsed(plugin.id)}
-            title={isCollapsed ? `Show ${plugin.name}` : `Hide ${plugin.name}`}
-            aria-label={isCollapsed ? `Show ${plugin.name}` : `Hide ${plugin.name}`}
+            title={t(isCollapsed ? 'plugins.showPanel' : 'plugins.hidePanel', {
+              name: plugin.name,
+            })}
+            aria-label={t(isCollapsed ? 'plugins.showPanel' : 'plugins.hidePanel', {
+              name: plugin.name,
+            })}
           >
             <span className="plugin-panel-toggle-icon">{isCollapsed ? '›' : '‹'}</span>
             {isCollapsed && <span className="plugin-panel-toggle-label">{plugin.name}</span>}

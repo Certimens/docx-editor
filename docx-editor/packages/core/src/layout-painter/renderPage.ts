@@ -292,7 +292,26 @@ export interface RenderPageOptions {
     fontSize?: number;
     rotation?: number;
   };
+  /**
+   * Tooltips of the regions a double-click opens for editing. The painter has
+   * no access to the host's locale, so the caller passes the strings; each
+   * falls back to English.
+   */
+  editHints?: EditHints;
 }
+
+/** Tooltips shown on the page regions that are edited in place. */
+export interface EditHints {
+  header?: string;
+  footer?: string;
+  footnote?: string;
+}
+
+const DEFAULT_EDIT_HINTS: Required<EditHints> = {
+  header: 'Double-click to edit header',
+  footer: 'Double-click to edit footer',
+  footnote: 'Double-click to edit footnote',
+};
 
 export interface HeaderFooterLayoutInfo {
   flowTop: number;
@@ -1228,7 +1247,8 @@ function renderHeaderFooterContent(
 function renderFootnoteArea(
   footnotes: FootnoteRenderItem[],
   contentWidth: number,
-  doc: Document
+  doc: Document,
+  editHint: string = DEFAULT_EDIT_HINTS.footnote
 ): HTMLElement {
   const container = doc.createElement('div');
   container.className = 'layout-footnote-area';
@@ -1265,7 +1285,7 @@ function renderFootnoteArea(
     textSpan.textContent = ' ' + fn.text;
     if (fn.id !== undefined) {
       fnEl.style.cursor = 'text';
-      fnEl.title = 'Double-click to edit footnote';
+      fnEl.title = editHint;
     }
     fnEl.appendChild(textSpan);
 
@@ -1693,7 +1713,12 @@ export function renderPage(
 
   // Render footnote area at the bottom of the content area (above footer)
   if (options.footnoteArea && options.footnoteArea.length > 0) {
-    const fnAreaEl = renderFootnoteArea(options.footnoteArea, contentWidth, doc);
+    const fnAreaEl = renderFootnoteArea(
+      options.footnoteArea,
+      contentWidth,
+      doc,
+      options.editHints?.footnote
+    );
     fnAreaEl.style.position = 'absolute';
     // Position at page bottom minus bottom margin (bottom of content area)
     // The reserved height includes separator + all footnotes
@@ -1731,7 +1756,7 @@ export function renderPage(
 
     const headerEl = doc.createElement('div');
     headerEl.className = PAGE_CLASS_NAMES.header;
-    headerEl.title = 'Double-click to edit header';
+    headerEl.title = options.editHints?.header ?? DEFAULT_EDIT_HINTS.header;
     headerEl.style.position = 'absolute';
     headerEl.style.top = `${headerDistance + headerVisualTop}px`;
     headerEl.style.left = `${page.margins.left}px`;
@@ -1784,7 +1809,7 @@ export function renderPage(
 
     const footerEl = doc.createElement('div');
     footerEl.className = PAGE_CLASS_NAMES.footer;
-    footerEl.title = 'Double-click to edit footer';
+    footerEl.title = options.editHints?.footer ?? DEFAULT_EDIT_HINTS.footer;
     footerEl.style.position = 'absolute';
     footerEl.style.top = `${page.size.h - footerDistance - actualFooterHeight}px`;
     footerEl.style.left = `${page.margins.left}px`;

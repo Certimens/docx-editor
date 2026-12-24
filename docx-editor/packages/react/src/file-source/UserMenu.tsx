@@ -19,6 +19,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { useAuthContext } from './PersonalAuthGate';
+import { useTranslation } from '../i18n';
 import { ProfileSettingsDialog } from './ProfileSettingsDialog';
 import type { AuthClient } from './auth-client';
 import type { ProfileWire } from './wire';
@@ -51,6 +52,7 @@ export interface UserMenuProps {
 }
 
 export function UserMenu({ className, onLogout, authClient, testId = 'user-menu' }: UserMenuProps) {
+  const { t } = useTranslation();
   const { user, logout } = useAuthContext();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -160,7 +162,7 @@ export function UserMenu({ className, onLogout, authClient, testId = 'user-menu'
             data-testid={`${testId}-profile`}
             style={menuItemStyle(false)}
           >
-            Profile settings
+            {t('profileSettings.title')}
           </button>
           <button
             type="button"
@@ -170,7 +172,7 @@ export function UserMenu({ className, onLogout, authClient, testId = 'user-menu'
             data-testid={`${testId}-signout`}
             style={menuItemStyle(signingOut)}
           >
-            {signingOut ? 'Signing out…' : 'Sign out'}
+            {signingOut ? t('auth.signingOut') : t('auth.signOut')}
           </button>
         </div>
       )}

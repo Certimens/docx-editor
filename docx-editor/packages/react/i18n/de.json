@@ -135,7 +135,8 @@
       "current": null
     },
     "showRuler": null,
-    "spellCheck": null
+    "spellCheck": null,
+    "showMoreOptions": null
   },
   "formattingBar": {
     "groups": {
@@ -367,7 +368,8 @@
       "fileTooLarge": "Bilddatei ist zu groß (max. 10 MB)",
       "readFailed": "Bilddatei konnte nicht gelesen werden",
       "loadFailed": "Bild konnte nicht geladen werden",
-      "preview": "Vorschau"
+      "preview": "Vorschau",
+      "previewAlt": null
     },
     "insertSymbol": {
       "title": "Symbol einfügen",
@@ -1116,7 +1118,8 @@
     "showDetails": "Details anzeigen",
     "hideDetails": "Details ausblenden",
     "unsavedChanges": "Sie haben nicht gespeicherte Änderungen. Möchten Sie die Seite wirklich verlassen?",
-    "couldntLoadDocument": null
+    "couldntLoadDocument": null,
+    "loadingElapsed": null
   },
   "table": {
     "insertRowAbove": "Zeile oberhalb einfügen",
@@ -1295,7 +1298,15 @@
     "leftIndent": "Linker Einzug",
     "rightIndent": "Rechter Einzug",
     "topMargin": "Oberer Seitenrand",
-    "bottomMargin": "Unterer Seitenrand"
+    "bottomMargin": "Unterer Seitenrand",
+    "tabAlignment": {
+      "bar": null,
+      "center": null,
+      "decimal": null,
+      "left": null,
+      "right": null
+    },
+    "tabStop": null
   },
   "print": {
     "label": "Drucken",
@@ -1656,7 +1667,8 @@
     "summary": null,
     "tone": null,
     "tryAgain": null,
-    "waiting": null
+    "waiting": null,
+    "emptySelection": null
   },
   "auth": {
     "alreadyHaveAccount": null,
@@ -1680,7 +1692,9 @@
     "signIn": null,
     "signInHeading": null,
     "signingIn": null,
-    "username": null
+    "username": null,
+    "signOut": null,
+    "signingOut": null
   },
   "autosaveBanner": {
     "agoRestore": null,
@@ -1692,7 +1706,15 @@
     "momentsAgo": null
   },
   "grammar": {
-    "suggestionAriaLabel": null
+    "suggestionAriaLabel": null,
+    "rules": {
+      "capitalI": null,
+      "didYouMean": null,
+      "repeatedWord": null,
+      "spaceBeforePunctuation": null,
+      "useA": null,
+      "useAn": null
+    }
   },
   "markdownEditor": {
     "blockquoteTitle": null,
@@ -1728,6 +1750,11 @@
     "textBoxChip": {
       "ariaLabel": null,
       "dragToMove": null
+    },
+    "editHints": {
+      "footer": null,
+      "footnote": null,
+      "header": null
     }
   },
   "panelRail": {
@@ -1894,6 +1921,11 @@
   },
   "focusMode": {
     "escKey": null,
-    "toExit": null
+    "toExit": null,
+    "underOneMinute": null
+  },
+  "plugins": {
+    "hidePanel": null,
+    "showPanel": null
   }
 }
