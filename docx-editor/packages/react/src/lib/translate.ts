@@ -26,6 +26,7 @@
 import { Fragment, type Node as ProseMirrorNode, type Schema } from 'prosemirror-model';
 import { isLlmReady, runChat } from './writer/controller';
 import { tryParseJson } from './writer/jsonMode';
+import type { TranslationKey } from '../i18n';
 
 interface ApiResponse {
   responseData?: { translatedText?: string };
@@ -499,20 +500,24 @@ export function clearTranslateCacheForTests(): void {
 /**
  * Top-ten globally-spoken languages plus a few that round out coverage.
  * Codes match MyMemory's ISO 639-1 expectations.
+ *
+ * `label` is the English name (what a translation prompt is given);
+ * `labelKey` is what a component renders through `t()` so the list follows
+ * the reader's locale.
  */
-export const TRANSLATE_LANGUAGES: { code: string; label: string }[] = [
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Spanish' },
-  { code: 'fr', label: 'French' },
-  { code: 'de', label: 'German' },
-  { code: 'it', label: 'Italian' },
-  { code: 'pt', label: 'Portuguese' },
-  { code: 'nl', label: 'Dutch' },
-  { code: 'pl', label: 'Polish' },
-  { code: 'tr', label: 'Turkish' },
-  { code: 'ar', label: 'Arabic' },
-  { code: 'hi', label: 'Hindi' },
-  { code: 'ja', label: 'Japanese' },
-  { code: 'ko', label: 'Korean' },
-  { code: 'zh', label: 'Chinese (Simplified)' },
+export const TRANSLATE_LANGUAGES: { code: string; label: string; labelKey: TranslationKey }[] = [
+  { code: 'en', label: 'English', labelKey: 'dialogs.languages.en' },
+  { code: 'es', label: 'Spanish', labelKey: 'dialogs.languages.es' },
+  { code: 'fr', label: 'French', labelKey: 'dialogs.languages.fr' },
+  { code: 'de', label: 'German', labelKey: 'dialogs.languages.de' },
+  { code: 'it', label: 'Italian', labelKey: 'dialogs.languages.it' },
+  { code: 'pt', label: 'Portuguese', labelKey: 'dialogs.languages.pt' },
+  { code: 'nl', label: 'Dutch', labelKey: 'dialogs.languages.nl' },
+  { code: 'pl', label: 'Polish', labelKey: 'dialogs.languages.pl' },
+  { code: 'tr', label: 'Turkish', labelKey: 'dialogs.languages.tr' },
+  { code: 'ar', label: 'Arabic', labelKey: 'dialogs.languages.ar' },
+  { code: 'hi', label: 'Hindi', labelKey: 'dialogs.languages.hi' },
+  { code: 'ja', label: 'Japanese', labelKey: 'dialogs.languages.ja' },
+  { code: 'ko', label: 'Korean', labelKey: 'dialogs.languages.ko' },
+  { code: 'zh', label: 'Chinese (Simplified)', labelKey: 'dialogs.languages.zh' },
 ];

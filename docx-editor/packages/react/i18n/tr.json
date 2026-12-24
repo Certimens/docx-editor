@@ -129,7 +129,13 @@
     "spelling": null,
     "textEffects": null,
     "textOutline": null,
-    "textShadow": null
+    "textShadow": null,
+    "grammarCheck": null,
+    "imageWrap": {
+      "current": null
+    },
+    "showRuler": null,
+    "spellCheck": null
   },
   "formattingBar": {
     "groups": {
@@ -451,7 +457,8 @@
         "executive": "Executive (7.25\" × 10.5\")"
       },
       "pageColor": null,
-      "pageColorReset": null
+      "pageColorReset": null,
+      "unitInches": null
     },
     "tableProperties": {
       "title": "Tablo özellikleri",
@@ -825,7 +832,8 @@
       "resultCount": null,
       "runHint": null,
       "searchAriaLabel": null,
-      "searchPlaceholder": null
+      "searchPlaceholder": null,
+      "escKey": null
     },
     "dictionary": {
       "errorHint": null,
@@ -908,6 +916,34 @@
       "textLabel": null,
       "textPlaceholder": null,
       "title": null
+    },
+    "about": {
+      "builtOn": null,
+      "copyright": null,
+      "engine": null,
+      "license": null,
+      "liveDemo": null,
+      "openIt": null,
+      "source": null,
+      "tagline": null,
+      "title": null,
+      "version": null
+    },
+    "languages": {
+      "ar": null,
+      "de": null,
+      "en": null,
+      "es": null,
+      "fr": null,
+      "hi": null,
+      "it": null,
+      "ja": null,
+      "ko": null,
+      "nl": null,
+      "pl": null,
+      "pt": null,
+      "tr": null,
+      "zh": null
     }
   },
   "comments": {
@@ -1067,7 +1103,8 @@
     "menuBarAriaLabel": "Menü çubuğu",
     "allChangesSaved": null,
     "saving": null,
-    "unsavedChanges": null
+    "unsavedChanges": null,
+    "menusAriaLabel": null
   },
   "errors": {
     "loadingDocument": "Belge yükleniyor...",
@@ -1648,7 +1685,11 @@
   "autosaveBanner": {
     "agoRestore": null,
     "from": null,
-    "restore": null
+    "restore": null,
+    "daysAgo": null,
+    "hoursAgo": null,
+    "minutesAgo": null,
+    "momentsAgo": null
   },
   "grammar": {
     "suggestionAriaLabel": null
@@ -1850,5 +1891,9 @@
     "noSubject": null,
     "readOnlyPlainTextView": null,
     "returnToHome": null
+  },
+  "focusMode": {
+    "escKey": null,
+    "toExit": null
   }
 }

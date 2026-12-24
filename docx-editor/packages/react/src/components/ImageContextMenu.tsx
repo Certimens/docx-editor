@@ -263,7 +263,7 @@ export const ImageContextMenu: React.FC<ImageContextMenuProps> = ({
               {isCurrent && (
                 <span
                   style={{ fontSize: '11px', color: 'var(--doc-primary, #2563eb)' }}
-                  aria-label={t('toolbar.imageWrap.current' as never)}
+                  aria-label={t('toolbar.imageWrap.current')}
                 >
                   ●
                 </span>

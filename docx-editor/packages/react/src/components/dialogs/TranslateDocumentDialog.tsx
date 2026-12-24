@@ -382,8 +382,12 @@ export function TranslateDocumentDialog({
     }
   };
 
-  const sourceLangLabel = LANGUAGES.find((l) => l.code === source)?.label ?? source.toUpperCase();
-  const targetLangLabel = LANGUAGES.find((l) => l.code === target)?.label ?? target.toUpperCase();
+  const langLabel = (code: string) => {
+    const lang = LANGUAGES.find((l) => l.code === code);
+    return lang ? t(lang.labelKey) : code.toUpperCase();
+  };
+  const sourceLangLabel = langLabel(source);
+  const targetLangLabel = langLabel(target);
 
   return (
     <Dialog
@@ -459,7 +463,7 @@ export function TranslateDocumentDialog({
         >
           {LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
-              {l.label}
+              {t(l.labelKey)}
             </option>
           ))}
         </select>
@@ -484,7 +488,7 @@ export function TranslateDocumentDialog({
         >
           {LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
-              {l.label}
+              {t(l.labelKey)}
             </option>
           ))}
         </select>

@@ -129,7 +129,13 @@
     "spelling": null,
     "textEffects": null,
     "textOutline": null,
-    "textShadow": null
+    "textShadow": null,
+    "grammarCheck": null,
+    "imageWrap": {
+      "current": null
+    },
+    "showRuler": null,
+    "spellCheck": null
   },
   "suggestingBanner": {
     "title": "Режим предложений",
@@ -456,7 +462,8 @@
         "a5": null,
         "b5": null,
         "executive": null
-      }
+      },
+      "unitInches": null
     },
     "tableProperties": {
       "title": null,
@@ -830,7 +837,8 @@
       "resultCount": null,
       "runHint": null,
       "searchAriaLabel": null,
-      "searchPlaceholder": null
+      "searchPlaceholder": null,
+      "escKey": null
     },
     "dictionary": {
       "errorHint": null,
@@ -913,6 +921,34 @@
       "textLabel": null,
       "textPlaceholder": null,
       "title": null
+    },
+    "about": {
+      "builtOn": null,
+      "copyright": null,
+      "engine": null,
+      "license": null,
+      "liveDemo": null,
+      "openIt": null,
+      "source": null,
+      "tagline": null,
+      "title": null,
+      "version": null
+    },
+    "languages": {
+      "ar": null,
+      "de": null,
+      "en": null,
+      "es": null,
+      "fr": null,
+      "hi": null,
+      "it": null,
+      "ja": null,
+      "ko": null,
+      "nl": null,
+      "pl": null,
+      "pt": null,
+      "tr": null,
+      "zh": null
     }
   },
   "voiceTyping": {
@@ -1080,7 +1116,8 @@
     "menuBarAriaLabel": "Строка меню",
     "saving": "Сохранение…",
     "unsavedChanges": "Есть несохранённые изменения",
-    "allChangesSaved": "Все изменения сохранены"
+    "allChangesSaved": "Все изменения сохранены",
+    "menusAriaLabel": null
   },
   "writerStatus": {
     "readyToLoad": null,
@@ -1648,7 +1685,11 @@
   "autosaveBanner": {
     "agoRestore": null,
     "from": null,
-    "restore": null
+    "restore": null,
+    "daysAgo": null,
+    "hoursAgo": null,
+    "minutesAgo": null,
+    "momentsAgo": null
   },
   "grammar": {
     "suggestionAriaLabel": null
@@ -1850,5 +1891,9 @@
     "noSubject": null,
     "readOnlyPlainTextView": null,
     "returnToHome": null
+  },
+  "focusMode": {
+    "escKey": null,
+    "toExit": null
   }
 }

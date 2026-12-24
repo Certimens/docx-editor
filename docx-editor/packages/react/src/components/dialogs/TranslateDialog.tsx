@@ -237,7 +237,7 @@ export function TranslateDialog({ isOpen, onClose, initialText, onReplace }: Tra
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
-                {l.label}
+                {t(l.labelKey)}
               </option>
             ))}
           </select>
@@ -259,7 +259,7 @@ export function TranslateDialog({ isOpen, onClose, initialText, onReplace }: Tra
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
-                {l.label}
+                {t(l.labelKey)}
               </option>
             ))}
           </select>

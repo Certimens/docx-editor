@@ -5634,10 +5634,14 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
                 boxShadow: 'none',
               }}
               title={
-                tableInsertButton.type === 'row' ? 'Insert row below' : 'Insert column to the right'
+                tableInsertButton.type === 'row'
+                  ? t('table.insertRowBelow')
+                  : t('table.insertColumnRight')
               }
               aria-label={
-                tableInsertButton.type === 'row' ? 'Insert row below' : 'Insert column to the right'
+                tableInsertButton.type === 'row'
+                  ? t('table.insertRowBelow')
+                  : t('table.insertColumnRight')
               }
             >
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
