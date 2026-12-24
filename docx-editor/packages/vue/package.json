@@ -45,6 +45,6 @@
     "access": "public"
   },
   "devDependencies": {
-    "prosemirror-view": "^1.41.6"
+    "prosemirror-view": "^1.42.3"
   }
 }
