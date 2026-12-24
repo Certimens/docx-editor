@@ -10,10 +10,21 @@
  * The PM `SpellcheckExtension` lives in `@eigenpal/docx-core` and has
  * no idea how to look words up; it calls into the shared accessors
  * below, which the React package wires once the dictionary download
- * has finished and the engine has read it (`buildEngine`, in slices that
- * never hold the thread). Until then, `isMisspelled()` returns `false`
- * for every word — so the editor renders cleanly and stays responsive
- * while the dictionary arrives.
+ * has finished and the engine has read it. Until then, `isMisspelled()`
+ * returns `false` for every word — so the editor renders cleanly and
+ * stays responsive while the dictionary arrives.
+ *
+ * Where the engine lives: in a Web Worker (`spell.worker.ts`) wherever
+ * one can be started. Reading a dictionary is seconds of synchronous
+ * work for a language that inflects (French: three million forms), and
+ * off the page's thread it costs the writer nothing. The extension's
+ * question is synchronous, though, so the page keeps the verdicts it has
+ * been given: a word not yet asked about is passed as correct, sent to
+ * the worker with the others of the same pass, and the views repaint
+ * when the answers show a mistake among them. Without a worker — none in
+ * the environment, a host that opted out, one that failed to start — the
+ * engine is built on the page's thread in slices (`buildEngine`) and
+ * answers directly.
  *
  * Nothing here costs anything until spell-check is switched on: the
  * engine (`nspell`) is a dynamic import and the dictionary comes from a
@@ -26,9 +37,10 @@
  * decorations into the void.
  */
 
-import type NSpell from 'nspell';
 import { buildEngine } from './buildEngine';
-import { rankSuggestions } from './suggest';
+import { Lexicons } from './lexicon';
+import { SpellWorkerClient, startDefaultSpellWorker } from './workerClient';
+import type { SpellWorkerLike } from './workerProtocol';
 
 /** A Hunspell dictionary, as the text of its two files. */
 export interface SpellDictionary {
@@ -67,6 +79,15 @@ export interface SpellCheckConfig {
    * words typed without their space. Defaults to English `['a', 'i']`.
    */
   singleLetterWords?: readonly string[];
+  /**
+   * Where the dictionary is read and queried. By default in a Web Worker
+   * the package ships (same origin: `worker-src 'self'` is the only
+   * Content-Security-Policy it needs), falling back to the page's own
+   * thread when a worker cannot be started. `false` keeps everything on
+   * the page's thread. A function supplies the worker itself — for a
+   * bundler that needs its own worker import (`() => new SpellWorker()`).
+   */
+  worker?: boolean | (() => Worker);
 }
 
 let config: SpellCheckConfig | null = null;
@@ -81,6 +102,7 @@ function sameConfig(a: SpellCheckConfig | null, b: SpellCheckConfig | null): boo
   return (
     a.language === b.language &&
     a.loadDictionary === b.loadDictionary &&
+    a.worker === b.worker &&
     sameList(a.alsoAccept, b.alsoAccept) &&
     sameList(a.singleLetterWords, b.singleLetterWords)
   );
@@ -99,9 +121,7 @@ export function configureSpellCheck(next: SpellCheckConfig | null): void {
   if (sameConfig(config, next)) return;
   config = next;
   assetUrlKey = null;
-  spell = null;
-  accepted = [];
-  loadPromise = null;
+  dropEngines();
   generation++;
   stateVersion++;
   if (enabled && next) {
@@ -151,13 +171,35 @@ export function setSpellAssetUrls(aff: string, dic: string): void {
   assetUrlKey = key;
 }
 
-let spell: NSpell | null = null;
-/** Engines for `config.alsoAccept`, as they arrive. */
-let accepted: NSpell[] = [];
-let loadPromise: Promise<NSpell> | null = null;
+/** The engines, when they live on this thread. */
+let local: Lexicons | null = null;
+/** The worker holding them, otherwise. */
+let remote: SpellWorkerClient | null = null;
+/** True once the main dictionary can be asked about. */
+let ready = false;
+let loadPromise: Promise<void> | null = null;
 // Bumps on every reconfiguration, so a load that finishes after the host
 // has moved on to another language is discarded instead of installed.
 let generation = 0;
+// Worker mode only — what the worker has said about each word, and the
+// words it has been asked about and not yet answered.
+const verdicts = new Map<string, boolean>();
+const asked = new Set<string>();
+let unsent: string[] = [];
+/** Past this many words the verdicts start over; a document has far fewer. */
+const MAX_VERDICTS = 200_000;
+
+function dropEngines(): void {
+  local = null;
+  remote?.dispose();
+  remote = null;
+  ready = false;
+  loadPromise = null;
+  verdicts.clear();
+  asked.clear();
+  unsent = [];
+}
+
 let enabled = false;
 // Bumps whenever the engine's view of the world changes (toggle flipped,
 // dictionary just loaded, a word was ignored). The PM extension reads
@@ -215,13 +257,30 @@ export function getSpellVersion(): number {
   return stateVersion;
 }
 
+/** A worker for this configuration, or null when there is none to be had. */
+function startWorker(option: SpellCheckConfig['worker']): SpellWorkerClient | null {
+  if (option === false) return null;
+  try {
+    if (typeof option === 'function') {
+      return new SpellWorkerClient(option() as unknown as SpellWorkerLike);
+    }
+    // The shipped worker is started from a page; anywhere else (server
+    // rendering, a test runner) the page's-thread path is the one to take.
+    if (typeof Worker === 'undefined' || typeof document === 'undefined') return null;
+    return new SpellWorkerClient(startDefaultSpellWorker());
+  } catch {
+    // No module workers here, or a policy that forbids this one.
+    return null;
+  }
+}
+
 /**
  * Begin downloading the dictionary (idempotent). Resolves when the
  * engine is ready. Callers can `await` this before flipping `enabled`
  * if they want the user to see "Loading…" before the first squiggles.
  */
-export function loadSpellChecker(): Promise<NSpell> {
-  if (spell) return Promise.resolve(spell);
+export function loadSpellChecker(): Promise<void> {
+  if (ready) return Promise.resolve();
   if (loadPromise) return loadPromise;
   if (!config) {
     return Promise.reject(
@@ -230,21 +289,63 @@ export function loadSpellChecker(): Promise<NSpell> {
       )
     );
   }
-  const { language, loadDictionary, alsoAccept = [] } = config;
+  const { language, loadDictionary, alsoAccept = [], worker } = config;
   const mine = generation;
+  const isCurrent = () => mine === generation;
   const promise = (async () => {
-    // The engine and the words arrive together, and neither before now.
-    const [{ default: createEngine }, dictionary] = await Promise.all([
-      import('nspell'),
-      loadDictionary(language),
-    ]);
-    // Reading a dictionary into the engine is seconds of work for a
-    // language that inflects: `buildEngine` does it in slices, so the
-    // page keeps painting and taking keystrokes while the words arrive.
-    const isCurrent = () => mine === generation;
+    const dictionary = await loadDictionary(language);
+    if (!isCurrent()) throw new Error('spellcheck-reconfigured');
+
+    // First choice: the worker reads the dictionary, and the page's thread
+    // is never held. Whatever goes wrong there — it cannot start, it
+    // breaks, the dictionary does not parse — the page's own thread takes
+    // over, and a dictionary that really is unreadable fails there too.
+    const client = startWorker(worker);
+    let inWorker = false;
+    if (client) {
+      try {
+        await client.load(dictionary.aff, dictionary.dic);
+        inWorker = true;
+      } catch {
+        client.dispose();
+      }
+      if (!isCurrent()) {
+        client.dispose();
+        throw new Error('spellcheck-reconfigured');
+      }
+    }
+
+    if (inWorker && client) {
+      remote = client;
+      ready = true;
+      stateVersion++;
+      for (const other of alsoAccept) {
+        if (other === language) continue;
+        void loadDictionary(other)
+          .then((extra) => client.accept(extra.aff, extra.dic))
+          .then(() => {
+            if (!isCurrent()) return;
+            // Words flagged so far may be words of this language.
+            recheck([...verdicts].filter(([, flagged]) => flagged).map(([word]) => word));
+          })
+          .catch(() => {
+            // Stays as strict as a single-language check.
+          });
+      }
+      return;
+    }
+
+    // The engine and the words on this thread. Reading a dictionary into
+    // the engine is seconds of work for a language that inflects:
+    // `buildEngine` does it in slices, so the page keeps painting and
+    // taking keystrokes while the words arrive.
+    const { default: createEngine } = await import('nspell');
     const engine = await buildEngine(createEngine, dictionary, { isCurrent });
     if (!isCurrent()) throw new Error('spellcheck-reconfigured');
-    spell = engine;
+    const lexicons = new Lexicons();
+    lexicons.main = engine;
+    local = lexicons;
+    ready = true;
     stateVersion++;
     // The other accepted languages follow in the background: until one
     // arrives its words are flagged as they would be without it.
@@ -254,7 +355,7 @@ export function loadSpellChecker(): Promise<NSpell> {
         .then((extra) => buildEngine(createEngine, extra, { isCurrent }))
         .then((extraEngine) => {
           if (!isCurrent()) return;
-          accepted = [...accepted, extraEngine];
+          lexicons.accepted = [...lexicons.accepted, extraEngine];
           stateVersion++;
           notifyLoaded();
         })
@@ -262,7 +363,6 @@ export function loadSpellChecker(): Promise<NSpell> {
           // Stays as strict as a single-language check.
         });
     }
-    return engine;
   })();
   loadPromise = promise;
   // A failed load must not settle the question for the session: the next
@@ -273,6 +373,51 @@ export function loadSpellChecker(): Promise<NSpell> {
   return promise;
 }
 
+/**
+ * Ask the worker about `words` and record what it says. The views are
+ * told only when an answer changes what they show: a word now known to
+ * be wrong, or one that no longer is.
+ */
+function recheck(words: string[]): void {
+  const client = remote;
+  if (!client || words.length === 0) return;
+  const mine = generation;
+  void client
+    .check(words)
+    .then((misspelled) => {
+      if (mine !== generation) return;
+      if (verdicts.size + words.length > MAX_VERDICTS) verdicts.clear();
+      let changed = false;
+      words.forEach((word, i) => {
+        const flagged = misspelled[i] === true;
+        if ((verdicts.get(word) ?? false) !== flagged) changed = true;
+        verdicts.set(word, flagged);
+        asked.delete(word);
+      });
+      if (changed) {
+        stateVersion++;
+        notifyLoaded();
+      }
+    })
+    .catch(() => {
+      // The worker is gone: nothing more gets flagged until a reload.
+      for (const word of words) asked.delete(word);
+    });
+}
+
+/** Queue a word for the worker; every word of one pass leaves together. */
+function ask(word: string): void {
+  if (asked.has(word)) return;
+  asked.add(word);
+  unsent.push(word);
+  if (unsent.length > 1) return;
+  queueMicrotask(() => {
+    const words = unsent;
+    unsent = [];
+    recheck(words);
+  });
+}
+
 const loadListeners = new Set<() => void>();
 
 function notifyLoaded(): void {
@@ -280,10 +425,11 @@ function notifyLoaded(): void {
 }
 
 /**
- * Be told when a dictionary arrives outside a `loadSpellChecker()` call
- * the caller awaited — an `alsoAccept` language, or the reload after a
- * reconfiguration — so open views can repaint their decorations.
- * Returns the unsubscribe function.
+ * Be told when what the checker knows changes outside a
+ * `loadSpellChecker()` call the caller awaited — an `alsoAccept`
+ * language, the reload after a reconfiguration, or the worker's verdict
+ * on words it had not seen — so open views can repaint their
+ * decorations. Returns the unsubscribe function.
  */
 export function onSpellDictionaryLoaded(listener: () => void): () => void {
   loadListeners.add(listener);
@@ -299,30 +445,44 @@ export function onSpellDictionaryLoaded(listener: () => void): () => void {
  * silently treated as correct.
  */
 export function isMisspelled(word: string): boolean {
-  if (!enabled || !spell) return false;
+  if (!enabled || !ready) return false;
   if (ignored.has(word)) return false;
-  // Hunspell is case-sensitive by default; common proper nouns are
-  // capitalised in the dict, but a user typing them lowercase would
-  // see them flagged. Try both cases before giving up.
-  if (spell.correct(word)) return false;
-  const lower = word.toLowerCase();
-  if (lower !== word && spell.correct(lower)) return false;
-  // A word another accepted language knows is not a mistake.
-  for (const other of accepted) if (other.correct(word)) return false;
-  return true;
+  if (local) return local.misspelled(word);
+  const known = verdicts.get(word);
+  if (known !== undefined) return known;
+  // Not asked yet: passed for now, and the views repaint if the worker
+  // says otherwise.
+  ask(word);
+  return false;
+}
+
+function suggestOptions() {
+  return { language: config?.language, singleLetterWords: config?.singleLetterWords };
 }
 
 /**
  * Return up to `limit` suggestions for the given word, best first (see
  * `rankSuggestions`). Empty array if the dictionary hasn't loaded yet or
  * there are no suggestions.
+ *
+ * Synchronous, so it can only answer when the engine is on this thread;
+ * with the engine in the worker it returns nothing — use
+ * `suggestionsForAsync`, which answers in both cases.
  */
 export function suggestionsFor(word: string, limit = 6): string[] {
-  if (!spell) return [];
-  return rankSuggestions(word, spell, {
-    language: config?.language,
-    singleLetterWords: config?.singleLetterWords,
-  }).slice(0, limit);
+  if (!local) return [];
+  return local.suggest(word, limit, suggestOptions());
+}
+
+/**
+ * Up to `limit` suggestions for the given word, best first, wherever the
+ * engine lives. Resolves to an empty array if the dictionary hasn't
+ * loaded yet or there are no suggestions.
+ */
+export function suggestionsForAsync(word: string, limit = 6): Promise<string[]> {
+  if (local) return Promise.resolve(local.suggest(word, limit, suggestOptions()));
+  if (!remote) return Promise.resolve([]);
+  return remote.suggest(word, limit, suggestOptions()).catch(() => []);
 }
 
 /**
@@ -398,9 +558,7 @@ export function getSpellCheckerImpl(): {
 export function resetSpellCheckerForTests(): void {
   config = null;
   assetUrlKey = null;
-  spell = null;
-  accepted = [];
-  loadPromise = null;
+  dropEngines();
   generation++;
   enabled = false;
   ignored.clear();

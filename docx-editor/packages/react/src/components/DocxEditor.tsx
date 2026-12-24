@@ -276,7 +276,7 @@ import {
   isSpellEnabled,
   setSpellEnabled,
   loadSpellChecker,
-  suggestionsFor,
+  suggestionsForAsync,
   ignoreWord,
   addWordToDictionary,
   configureSpellCheck,
@@ -6102,6 +6102,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
 
   // Right-click context menu handlers. Use the active view so the menu
   // reflects HF state when the inline editor is open.
+  const contextMenuRequestRef = useRef(0);
   const handleContextMenu = useCallback(
     (data: {
       x: number;
@@ -6124,14 +6125,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       // Spell-check hit takes priority over both image and text menus —
       // matches Word's behaviour where a misspelled word's right-click
       // menu pre-empts the standard one.
+      // The suggestions may come from the spell-check worker, so the menu
+      // opens when they are in; a newer right-click cancels the wait.
+      const request = ++contextMenuRequestRef.current;
       if (data.spellcheck) {
-        setSpellMenu({
-          x: data.x,
-          y: data.y,
-          from: data.spellcheck.from,
-          to: data.spellcheck.to,
-          word: data.spellcheck.word,
-          suggestions: suggestionsFor(data.spellcheck.word, 5),
+        const { from, to, word } = data.spellcheck;
+        void suggestionsForAsync(word, 5).then((suggestions) => {
+          if (request !== contextMenuRequestRef.current) return;
+          setSpellMenu({ x: data.x, y: data.y, from, to, word, suggestions });
         });
         return;
       }

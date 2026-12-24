@@ -20,19 +20,23 @@ import { defineConfig, type Plugin } from 'tsup';
  * The worker is also added as its own entry below so dist/ actually
  * carries the file the URL points at.
  */
+// `'./<name>.worker.ts'` as it appears in a `new URL(…)` — the workers
+// this package starts: format-converter and spell (spell-check).
+const WORKER_SOURCE_URL = /["']\.\/(format-converter|spell)\.worker\.ts["']/;
+
 const rewriteWorkerUrls: Plugin = {
   name: 'rewrite-worker-urls',
   async renderChunk(code) {
-    // Only the format-converter chunk references the worker URL. Point it at
+    // Only the chunks that start a worker reference a worker URL. Point it at
     // the compiled sibling for THIS output's format: tsup emits the worker as
     // `.mjs` for esm and `.js` for cjs. Previously this always rewrote to
     // `.mjs`, so a `require()` (CJS) consumer got an ESM-only worker URL and
     // foreign-format open (.odt/.md/.txt) broke at runtime.
-    if (!code.includes('format-converter.worker.ts')) return null;
+    if (!WORKER_SOURCE_URL.test(code)) return null;
     const ext = this.format === 'cjs' ? 'js' : 'mjs';
     const rewritten = code.replace(
-      /["']\.\/format-converter\.worker\.ts["']/g,
-      `'./format-converter.worker.${ext}'`,
+      new RegExp(WORKER_SOURCE_URL.source, 'g'),
+      (_match, name: string) => `'./${name}.worker.${ext}'`
     );
     return { code: rewritten };
   },
@@ -50,11 +54,11 @@ const rewriteWorkerUrlsInSource: Plugin = {
     {
       name: 'inline-rewrite-worker-url',
       setup(build) {
-        build.onLoad({ filter: /format-converter\.ts$/ }, async (args) => {
+        build.onLoad({ filter: /(format-converter|workerClient)\.ts$/ }, async (args) => {
           const text = await fs.readFile(args.path, 'utf8');
           const rewritten = text.replace(
-            /'\.\/format-converter\.worker\.ts'/g,
-            `'./format-converter.worker.mjs'`,
+            new RegExp(WORKER_SOURCE_URL.source, 'g'),
+            (_match, name: string) => `'./${name}.worker.mjs'`
           );
           return { contents: rewritten, loader: 'ts' };
         });
@@ -84,6 +88,9 @@ const mainConfig = defineConfig({
     // format-converter.ts is rewritten to point at the .mjs sibling
     // via the plugin above so consumer bundlers can resolve it.
     'format-converter.worker': 'src/lib/format-converter.worker.ts',
+    // Spell-check worker — same arrangement: dist/spell.worker.mjs beside
+    // the chunk that starts it (`lib/spellcheck/workerClient.ts`).
+    'spell.worker': 'src/lib/spellcheck/spell.worker.ts',
   },
   format: ['cjs', 'esm'],
   dts: true,

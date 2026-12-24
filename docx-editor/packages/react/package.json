@@ -46,6 +46,10 @@
       "import": "./dist/spellcheck.mjs",
       "require": "./dist/spellcheck.js"
     },
+    "./spell.worker": {
+      "import": "./dist/spell.worker.mjs",
+      "require": "./dist/spell.worker.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./embed-runtime": {
       "types": "./dist/embed/embed-runtime.d.mts",
