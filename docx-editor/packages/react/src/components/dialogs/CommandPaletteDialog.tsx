@@ -438,7 +438,7 @@ export function CommandPaletteDialog({ isOpen, onClose, items }: CommandPaletteD
               <span style={shortcutChipStyle}>↵</span>
               <span>{t('dialogs.commandPalette.runHint')}</span>
               <span style={{ margin: '0 6px', opacity: 0.5 }}>·</span>
-              <span style={shortcutChipStyle}>esc</span>
+              <span style={shortcutChipStyle}>{t('dialogs.commandPalette.escKey')}</span>
               <span>{t('dialogs.commandPalette.closeHint')}</span>
             </span>
             <span>{t('dialogs.commandPalette.resultCount', { count: filtered.length })}</span>

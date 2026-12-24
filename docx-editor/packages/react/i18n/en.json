@@ -129,7 +129,13 @@
     "characterSpacingExpanded1": "Expanded (+1pt)",
     "characterSpacingExpanded2": "Expanded (+2pt)",
     "characterSpacingCondensed1": "Condensed (−1pt)",
-    "characterSpacingCondensed2": "Condensed (−2pt)"
+    "characterSpacingCondensed2": "Condensed (−2pt)",
+    "showRuler": "Show ruler",
+    "spellCheck": "Spell check",
+    "grammarCheck": "Grammar check",
+    "imageWrap": {
+      "current": "Current wrapping"
+    }
   },
   "suggestingBanner": {
     "title": "Suggesting",
@@ -456,7 +462,8 @@
         "a5": "A5 (5.83\" × 8.27\")",
         "b5": "B5 (6.93\" × 9.84\")",
         "executive": "Executive (7.25\" × 10.5\")"
-      }
+      },
+      "unitInches": "in"
     },
     "tableProperties": {
       "title": "Table Properties",
@@ -830,7 +837,8 @@
       "navigateHint": "navigate",
       "runHint": "run",
       "closeHint": "close",
-      "resultCount": "{count, plural, one {# command} other {# commands}}"
+      "resultCount": "{count, plural, one {# command} other {# commands}}",
+      "escKey": "esc"
     },
     "dictionary": {
       "title": "Dictionary",
@@ -913,6 +921,34 @@
       "opacityLabel": "Opacity",
       "rotationLabel": "Rotation",
       "hint": "The watermark sits behind page content, not clickable or selectable, and shows on every page."
+    },
+    "about": {
+      "title": "About {appName}",
+      "tagline": "A casual, real-time collaborative .docx editor.",
+      "openIt": "Open it.",
+      "liveDemo": "Try the live demo",
+      "version": "Version",
+      "source": "Source",
+      "engine": "Engine",
+      "builtOn": "Built on",
+      "license": "License",
+      "copyright": "© {year} Casual Office. Released under the Apache-2.0 license."
+    },
+    "languages": {
+      "en": "English",
+      "es": "Spanish",
+      "fr": "French",
+      "de": "German",
+      "it": "Italian",
+      "pt": "Portuguese",
+      "nl": "Dutch",
+      "pl": "Polish",
+      "tr": "Turkish",
+      "ar": "Arabic",
+      "hi": "Hindi",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "zh": "Chinese (Simplified)"
     }
   },
   "voiceTyping": {
@@ -1080,7 +1116,8 @@
     "menuBarAriaLabel": "Menu bar",
     "saving": "Saving…",
     "unsavedChanges": "Unsaved changes",
-    "allChangesSaved": "All changes saved"
+    "allChangesSaved": "All changes saved",
+    "menusAriaLabel": "Menus"
   },
   "writerStatus": {
     "readyToLoad": "Ready to load",
@@ -1662,7 +1699,11 @@
   "autosaveBanner": {
     "from": "from",
     "agoRestore": "({ago}) — restore them?",
-    "restore": "Restore"
+    "restore": "Restore",
+    "momentsAgo": "moments ago",
+    "minutesAgo": "{count} min ago",
+    "hoursAgo": "{count} hr ago",
+    "daysAgo": "{count, plural, =1 {# day ago} other {# days ago}}"
   },
   "grammar": {
     "suggestionAriaLabel": "Grammar suggestion"
@@ -1850,5 +1891,9 @@
     "headerBcc": "Bcc",
     "headerReplyTo": "Reply-To",
     "headerDate": "Date"
+  },
+  "focusMode": {
+    "escKey": "Esc",
+    "toExit": "to exit"
   }
 }

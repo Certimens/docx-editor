@@ -126,7 +126,7 @@ export function AutosaveRestoreBanner({ onRestore, suppress }: AutosaveRestoreBa
         <span style={STRONG_STYLE}>{t('titleBar.unsavedChanges')}</span>
         <span>
           {t('autosaveBanner.from')} <em>{rec.name}</em>{' '}
-          {t('autosaveBanner.agoRestore', { ago: formatAgo(Date.now() - rec.savedAt) })}
+          {t('autosaveBanner.agoRestore', { ago: formatAgo(Date.now() - rec.savedAt, t) })}
         </span>
       </div>
       <button

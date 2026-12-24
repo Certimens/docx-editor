@@ -320,7 +320,7 @@ export function PageSetupDialog({
             value={twipsToInches(marginTop)}
             onChange={(e) => setMarginTop(inchesToTwips(Number(e.target.value) || 0))}
           />
-          <span style={unitStyle}>in</span>
+          <span style={unitStyle}>{t('dialogs.pageSetup.unitInches')}</span>
         </div>
 
         <div style={rowStyle}>
@@ -337,7 +337,7 @@ export function PageSetupDialog({
             value={twipsToInches(marginBottom)}
             onChange={(e) => setMarginBottom(inchesToTwips(Number(e.target.value) || 0))}
           />
-          <span style={unitStyle}>in</span>
+          <span style={unitStyle}>{t('dialogs.pageSetup.unitInches')}</span>
         </div>
 
         <div style={rowStyle}>
@@ -354,7 +354,7 @@ export function PageSetupDialog({
             value={twipsToInches(marginLeft)}
             onChange={(e) => setMarginLeft(inchesToTwips(Number(e.target.value) || 0))}
           />
-          <span style={unitStyle}>in</span>
+          <span style={unitStyle}>{t('dialogs.pageSetup.unitInches')}</span>
         </div>
 
         <div style={rowStyle}>
@@ -371,7 +371,7 @@ export function PageSetupDialog({
             value={twipsToInches(marginRight)}
             onChange={(e) => setMarginRight(inchesToTwips(Number(e.target.value) || 0))}
           />
-          <span style={unitStyle}>in</span>
+          <span style={unitStyle}>{t('dialogs.pageSetup.unitInches')}</span>
         </div>
 
         {/* Page color — Google-Docs-style. Hosts opt in by passing

@@ -6274,13 +6274,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
           return null;
         }
       })();
-      const targetLabel =
-        lastTranslateTarget &&
-        TRANSLATE_LANGUAGES.find((l) => l.code === lastTranslateTarget)?.label;
-      if (targetLabel) {
+      const targetLanguage =
+        lastTranslateTarget && TRANSLATE_LANGUAGES.find((l) => l.code === lastTranslateTarget);
+      if (targetLanguage) {
         items.push({
           action: 'translateQuickReplace',
-          label: `Translate to ${targetLabel}`,
+          label: t('dialogs.translateDocument.translateToButton', {
+            language: t(targetLanguage.labelKey),
+          }),
         });
       }
       items.push({
@@ -6700,9 +6701,10 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
           const clampedFrom = Math.min(Math.max(from, 0), docSize);
           const clampedTo = Math.min(Math.max(to, clampedFrom), docSize);
           const slice = view.state.doc.slice(clampedFrom, clampedTo);
-          const targetLabel =
-            TRANSLATE_LANGUAGES.find((l) => l.code === targetLang)?.label ??
-            targetLang.toUpperCase();
+          const targetLanguage = TRANSLATE_LANGUAGES.find((l) => l.code === targetLang);
+          const targetLabel = targetLanguage
+            ? t(targetLanguage.labelKey)
+            : targetLang.toUpperCase();
           const toastId = toast.loading(t('toast.translatingTo', { target: targetLabel }));
           try {
             const translatedContent = await translateFragment(

@@ -129,7 +129,13 @@
     "characterSpacingExpanded1": "Expandido (+1pt)",
     "characterSpacingExpanded2": "Expandido (+2pt)",
     "characterSpacingCondensed1": "Condensado (−1pt)",
-    "characterSpacingCondensed2": "Condensado (−2pt)"
+    "characterSpacingCondensed2": "Condensado (−2pt)",
+    "grammarCheck": null,
+    "imageWrap": {
+      "current": null
+    },
+    "showRuler": null,
+    "spellCheck": null
   },
   "formattingBar": {
     "groups": {
@@ -451,7 +457,8 @@
         "executive": "Executivo (7,25\" × 10,5\")"
       },
       "pageColor": "Cor da página",
-      "pageColorReset": "Nenhuma"
+      "pageColorReset": "Nenhuma",
+      "unitInches": null
     },
     "tableProperties": {
       "title": "Propriedades da tabela",
@@ -825,7 +832,8 @@
       "navigateHint": "navegar",
       "runHint": "executar",
       "closeHint": "fechar",
-      "resultCount": "{count, plural, one {# comando} other {# comandos}}"
+      "resultCount": "{count, plural, one {# comando} other {# comandos}}",
+      "escKey": null
     },
     "dictionary": {
       "title": "Dicionário",
@@ -908,6 +916,34 @@
       "opacityLabel": "Opacidade",
       "rotationLabel": "Rotação",
       "hint": "A marca d'água fica atrás do conteúdo da página, não é clicável nem selecionável, e aparece em todas as páginas."
+    },
+    "about": {
+      "builtOn": null,
+      "copyright": null,
+      "engine": null,
+      "license": null,
+      "liveDemo": null,
+      "openIt": null,
+      "source": null,
+      "tagline": null,
+      "title": null,
+      "version": null
+    },
+    "languages": {
+      "ar": null,
+      "de": null,
+      "en": null,
+      "es": null,
+      "fr": null,
+      "hi": null,
+      "it": null,
+      "ja": null,
+      "ko": null,
+      "nl": null,
+      "pl": null,
+      "pt": null,
+      "tr": null,
+      "zh": null
     }
   },
   "comments": {
@@ -1064,7 +1100,8 @@
     "menuBarAriaLabel": "Barra de menu",
     "allChangesSaved": "Todas as alterações salvas",
     "saving": "Salvando…",
-    "unsavedChanges": "Alterações não salvas"
+    "unsavedChanges": "Alterações não salvas",
+    "menusAriaLabel": null
   },
   "errors": {
     "loadingDocument": "Carregando documento...",
@@ -1662,7 +1699,11 @@
   "autosaveBanner": {
     "from": "de",
     "agoRestore": "({ago}) — restaurar?",
-    "restore": "Restaurar"
+    "restore": "Restaurar",
+    "daysAgo": null,
+    "hoursAgo": null,
+    "minutesAgo": null,
+    "momentsAgo": null
   },
   "grammar": {
     "suggestionAriaLabel": "Sugestão de gramática"
@@ -1850,5 +1891,9 @@
     "headerBcc": "Cco",
     "headerReplyTo": "Responder a",
     "headerDate": "Data"
+  },
+  "focusMode": {
+    "escKey": null,
+    "toExit": null
   }
 }

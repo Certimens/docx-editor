@@ -637,7 +637,7 @@ export function MenuBar() {
       ? [
           {
             icon: 'mic',
-            label: voiceTypingActive ? '✓ Voice typing' : 'Voice typing',
+            label: `${voiceTypingActive ? '✓ ' : ''}${t('voiceTyping.menuItem')}`,
             onClick: onToggleVoiceTyping,
           } as MenuEntry,
         ]
@@ -647,7 +647,7 @@ export function MenuBar() {
           { type: 'separator' as const } as MenuEntry,
           {
             icon: 'spellcheck',
-            label: spellCheckEnabled ? '✓ Spelling' : 'Spelling',
+            label: `${spellCheckEnabled ? '✓ ' : ''}${t('toolbar.spelling')}`,
             onClick: onToggleSpellCheck,
           } as MenuEntry,
         ]
@@ -656,31 +656,31 @@ export function MenuBar() {
 
   const formatItems: MenuEntry[] = [
     {
-      label: `${currentFormatting?.bold ? '✓ ' : ''}Bold`,
+      label: `${currentFormatting?.bold ? '✓ ' : ''}${t('formattingBar.bold')}`,
       shortcut: 'Ctrl+B',
       onClick: () => handleFormat('bold'),
     } as MenuEntry,
     {
-      label: `${currentFormatting?.italic ? '✓ ' : ''}Italic`,
+      label: `${currentFormatting?.italic ? '✓ ' : ''}${t('formattingBar.italic')}`,
       shortcut: 'Ctrl+I',
       onClick: () => handleFormat('italic'),
     } as MenuEntry,
     {
-      label: `${currentFormatting?.underline ? '✓ ' : ''}Underline`,
+      label: `${currentFormatting?.underline ? '✓ ' : ''}${t('formattingBar.underline')}`,
       shortcut: 'Ctrl+U',
       onClick: () => handleFormat('underline'),
     } as MenuEntry,
     {
-      label: `${currentFormatting?.strike ? '✓ ' : ''}Strikethrough`,
+      label: `${currentFormatting?.strike ? '✓ ' : ''}${t('formattingBar.strikethrough')}`,
       onClick: () => handleFormat('strikethrough'),
     } as MenuEntry,
     { type: 'separator' as const } as MenuEntry,
     {
-      label: `${currentFormatting?.smallCaps ? '✓ ' : ''}Small Caps`,
+      label: `${currentFormatting?.smallCaps ? '✓ ' : ''}${t('formattingBar.smallCaps')}`,
       onClick: () => handleFormat('toggleSmallCaps'),
     } as MenuEntry,
     {
-      label: `${currentFormatting?.allCaps ? '✓ ' : ''}All Caps`,
+      label: `${currentFormatting?.allCaps ? '✓ ' : ''}${t('formattingBar.allCaps')}`,
       onClick: () => handleFormat('toggleAllCaps'),
     } as MenuEntry,
     { type: 'separator' as const } as MenuEntry,
@@ -744,7 +744,7 @@ export function MenuBar() {
       ? [
           {
             icon: 'straighten',
-            label: `${rulerVisible ? '✓ ' : ''}Show ruler`,
+            label: `${rulerVisible ? '✓ ' : ''}${t('toolbar.showRuler')}`,
             onClick: onToggleShowRuler,
           } as MenuEntry,
         ]
@@ -755,7 +755,7 @@ export function MenuBar() {
       ? [
           {
             icon: 'straighten',
-            label: `${verticalRulerVisible ? '✓ ' : ''}Vertical ruler`,
+            label: `${verticalRulerVisible ? '✓ ' : ''}${t('ruler.vertical')}`,
             onClick: onToggleShowVerticalRuler,
           } as MenuEntry,
         ]
@@ -784,17 +784,17 @@ export function MenuBar() {
       ? [
           {
             icon: 'contrast',
-            label: `${colorTheme === 'auto' || !colorTheme ? '✓ ' : ''}Theme: match system`,
+            label: `${colorTheme === 'auto' || !colorTheme ? '✓ ' : ''}${t('commandPalette.themeMatchSystem')}`,
             onClick: () => onSetColorTheme('auto'),
           } as MenuEntry,
           {
             icon: 'light_mode',
-            label: `${colorTheme === 'light' ? '✓ ' : ''}Theme: light`,
+            label: `${colorTheme === 'light' ? '✓ ' : ''}${t('commandPalette.themeLight')}`,
             onClick: () => onSetColorTheme('light'),
           } as MenuEntry,
           {
             icon: 'dark_mode',
-            label: `${colorTheme === 'dark' ? '✓ ' : ''}Theme: dark`,
+            label: `${colorTheme === 'dark' ? '✓ ' : ''}${t('commandPalette.themeDark')}`,
             onClick: () => onSetColorTheme('dark'),
           } as MenuEntry,
         ]
@@ -1036,7 +1036,7 @@ export function MenuBar() {
       ? [
           {
             icon: 'spellcheck',
-            label: spellcheckEnabled ? '✓ Spell check' : 'Spell check',
+            label: `${spellcheckEnabled ? '✓ ' : ''}${t('toolbar.spellCheck')}`,
             onClick: onToggleSpellcheck,
           } as MenuEntry,
         ]
@@ -1045,7 +1045,7 @@ export function MenuBar() {
       ? [
           {
             icon: 'edit_note',
-            label: grammarEnabled ? '✓ Grammar check' : 'Grammar check',
+            label: `${grammarEnabled ? '✓ ' : ''}${t('toolbar.grammarCheck')}`,
             onClick: onToggleGrammar,
           } as MenuEntry,
         ]
@@ -1192,7 +1192,7 @@ export function MenuBar() {
           // menu re-exposed as a hover-opened submenu of the overflow panel.
           <MenuDropdown
             id="menu-overflow"
-            ariaLabel="Menus"
+            ariaLabel={t('titleBar.menusAriaLabel')}
             disabled={disabled}
             label={
               <span
