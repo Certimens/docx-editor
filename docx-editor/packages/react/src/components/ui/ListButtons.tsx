@@ -17,6 +17,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { NumberFormat } from '@eigenpal/docx-core/types/document';
 import { MaterialSymbol } from './MaterialSymbol';
 import { useTranslation } from '../../i18n';
+import { formatShortcut } from '../../lib/platform';
 
 // ============================================================================
 // TYPES
@@ -259,7 +260,7 @@ export function ListButtons({
         <ListButton
           active={isBulletList}
           disabled={disabled}
-          title={`${t('lists.bulletList')} (⌘⇧8)`}
+          title={`${t('lists.bulletList')} (${formatShortcut('Ctrl+Shift+8')})`}
           onClick={onBulletList}
           style={getButtonStyle()}
         >
@@ -269,7 +270,7 @@ export function ListButtons({
         <ListButton
           active={isNumberedList}
           disabled={disabled}
-          title={`${t('lists.numberedList')} (⌘⇧7)`}
+          title={`${t('lists.numberedList')} (${formatShortcut('Ctrl+Shift+7')})`}
           onClick={onNumberedList}
           style={getButtonStyle()}
         >
@@ -285,7 +286,7 @@ export function ListButtons({
             <ListButton
               active={false}
               disabled={disabled || !canOutdent}
-              title={`${t('lists.decreaseIndent')} (⌘[)`}
+              title={`${t('lists.decreaseIndent')} (${formatShortcut('Ctrl+[')})`}
               onClick={onOutdent}
               style={getButtonStyle()}
             >
@@ -295,7 +296,7 @@ export function ListButtons({
             <ListButton
               active={false}
               disabled={disabled}
-              title={`${t('lists.increaseIndent')} (⌘])`}
+              title={`${t('lists.increaseIndent')} (${formatShortcut('Ctrl+]')})`}
               onClick={onIndent}
               style={getButtonStyle()}
             >
