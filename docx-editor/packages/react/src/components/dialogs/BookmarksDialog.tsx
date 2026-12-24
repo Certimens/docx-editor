@@ -17,6 +17,7 @@
  */
 import React, { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from '../../i18n';
+import { FocusTrap } from '../ui/FocusTrap';
 
 export interface BookmarkEntry {
   /** Stable bookmark id (paraId of the host paragraph). */
@@ -200,87 +201,89 @@ export function BookmarksDialog({
   };
 
   return (
-    <div
-      ref={popoverRef}
-      style={popoverStyle}
-      role="dialog"
-      aria-label={t('dialogs.bookmarks.title')}
-      data-testid="bookmarks-popover"
-    >
-      <div style={headerStyle}>
-        <span style={titleStyle}>{t('dialogs.bookmarks.title')}</span>
-        <button
-          type="button"
-          style={closeBtnStyle}
-          aria-label={t('common.close')}
-          onClick={onClose}
-        >
-          ×
-        </button>
+    <FocusTrap initialFocus={inputRef}>
+      <div
+        ref={popoverRef}
+        style={popoverStyle}
+        role="dialog"
+        aria-label={t('dialogs.bookmarks.title')}
+        data-testid="bookmarks-popover"
+      >
+        <div style={headerStyle}>
+          <span style={titleStyle}>{t('dialogs.bookmarks.title')}</span>
+          <button
+            type="button"
+            style={closeBtnStyle}
+            aria-label={t('common.close')}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        <div style={addRowStyle}>
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder={t('dialogs.bookmarks.addPlaceholder')}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                submitAdd();
+              }
+            }}
+            style={inputStyle}
+            data-testid="bookmarks-add-input"
+          />
+          <button
+            type="button"
+            style={addBtnStyle}
+            onClick={submitAdd}
+            disabled={!name.trim()}
+            data-testid="bookmarks-add-btn"
+          >
+            {t('common.add')}
+          </button>
+        </div>
+        {bookmarks.length === 0 ? (
+          <div style={emptyStyle}>{t('dialogs.bookmarks.noBookmarks')}</div>
+        ) : (
+          <ul style={listStyle}>
+            {bookmarks.map((b) => (
+              <li key={b.paraId + ':' + b.name} style={rowStyle}>
+                <span style={nameStyle} title={b.name}>
+                  {b.name}
+                </span>
+                <button
+                  type="button"
+                  style={iconBtnStyle}
+                  onClick={() => {
+                    onGoTo(b.paraId);
+                    onClose();
+                  }}
+                  aria-label={t('dialogs.bookmarks.goTo')}
+                  title={t('dialogs.bookmarks.goTo')}
+                  data-testid={`bookmarks-goto-${b.name}`}
+                >
+                  ↗
+                </button>
+                <button
+                  type="button"
+                  style={iconBtnStyle}
+                  onClick={() => onDelete(b)}
+                  aria-label={t('common.delete')}
+                  title={t('common.delete')}
+                  data-testid={`bookmarks-delete-${b.name}`}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <div style={addRowStyle}>
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder={t('dialogs.bookmarks.addPlaceholder')}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              submitAdd();
-            }
-          }}
-          style={inputStyle}
-          data-testid="bookmarks-add-input"
-        />
-        <button
-          type="button"
-          style={addBtnStyle}
-          onClick={submitAdd}
-          disabled={!name.trim()}
-          data-testid="bookmarks-add-btn"
-        >
-          {t('common.add')}
-        </button>
-      </div>
-      {bookmarks.length === 0 ? (
-        <div style={emptyStyle}>{t('dialogs.bookmarks.noBookmarks')}</div>
-      ) : (
-        <ul style={listStyle}>
-          {bookmarks.map((b) => (
-            <li key={b.paraId + ':' + b.name} style={rowStyle}>
-              <span style={nameStyle} title={b.name}>
-                {b.name}
-              </span>
-              <button
-                type="button"
-                style={iconBtnStyle}
-                onClick={() => {
-                  onGoTo(b.paraId);
-                  onClose();
-                }}
-                aria-label={t('dialogs.bookmarks.goTo')}
-                title={t('dialogs.bookmarks.goTo')}
-                data-testid={`bookmarks-goto-${b.name}`}
-              >
-                ↗
-              </button>
-              <button
-                type="button"
-                style={iconBtnStyle}
-                onClick={() => onDelete(b)}
-                aria-label={t('common.delete')}
-                title={t('common.delete')}
-                data-testid={`bookmarks-delete-${b.name}`}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    </FocusTrap>
   );
 }
 

@@ -55,9 +55,34 @@ export interface FocusTrapProps {
   className?: string;
 }
 
+/** An element that is still in the page and is not the page itself. */
+export function canTakeFocusBack(el: Element | null): el is HTMLElement {
+  return (
+    !!el &&
+    el.isConnected &&
+    el !== el.ownerDocument.body &&
+    el !== el.ownerDocument.documentElement &&
+    typeof (el as HTMLElement).focus === 'function'
+  );
+}
+
+/**
+ * The editable surface nearest to `from`: the first `contenteditable` found
+ * by walking up from the trap, so a page with several editors returns focus
+ * to the one the dialog belongs to.
+ */
+export function findEditingSurface(from: Element): HTMLElement | null {
+  for (let node = from.parentElement; node; node = node.parentElement) {
+    const surface = node.querySelector<HTMLElement>('[contenteditable="true"]');
+    if (surface && !from.contains(surface)) return surface;
+  }
+  return null;
+}
+
 export function FocusTrap({ children, active = true, initialFocus, className }: FocusTrapProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<Element | null>(null);
+  const fallbackFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!active) return;
@@ -65,6 +90,11 @@ export function FocusTrap({ children, active = true, initialFocus, className }: 
     if (!wrapper) return;
 
     previousFocusRef.current = document.activeElement;
+    // Where focus goes when the element above cannot take it back — a menu
+    // entry is gone by the time the dialog it opened closes. The editing
+    // surface the dialog was opened over is the next best place: without it
+    // focus falls to <body> and the keyboard user starts from the page top.
+    fallbackFocusRef.current = findEditingSurface(wrapper);
 
     // Defer initial focus by a microtask so the wrapper is fully in
     // the DOM (some callers mount FocusTrap conditionally in the same
@@ -109,9 +139,12 @@ export function FocusTrap({ children, active = true, initialFocus, className }: 
       document.removeEventListener('keydown', onKeyDown);
       // Restore focus to the prior element if it's still in the DOM.
       const prev = previousFocusRef.current as HTMLElement | null;
-      if (prev && document.contains(prev)) {
+      if (canTakeFocusBack(prev)) {
         prev.focus();
+        return;
       }
+      const fallback = fallbackFocusRef.current;
+      if (fallback && fallback.isConnected) fallback.focus();
     };
   }, [active, initialFocus]);
 

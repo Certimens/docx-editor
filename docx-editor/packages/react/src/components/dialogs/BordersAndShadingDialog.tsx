@@ -19,6 +19,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from '../../i18n';
+import { FocusTrap } from '../ui/FocusTrap';
 import type { TranslationKey } from '../../i18n';
 
 export type BorderStyle = 'none' | 'single' | 'double' | 'dotted' | 'dashed' | 'thick' | 'triple';
@@ -534,137 +535,139 @@ export function BordersAndShadingDialog({
   if (!isOpen) return null;
 
   return (
-    <div
-      ref={panelRef}
-      style={panelStyle}
-      role="dialog"
-      aria-label={t('dialogs.bordersShading.title')}
-      data-testid="borders-shading-panel"
-    >
-      <div style={headerStyle}>
-        <span style={titleStyle}>{t('dialogs.bordersShading.title')}</span>
-        <button
-          type="button"
-          style={closeBtnStyle}
-          aria-label={t('common.close')}
-          onClick={onClose}
-        >
-          ×
-        </button>
-      </div>
-      <div style={bodyStyle}>
-        <div>
-          <div style={sectionHeadStyle}>{t('dialogs.bordersShading.tabBorders')}</div>
-          <BorderEdgePreview borders={previewBorders} onToggleSide={toggleSide} />
-          <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-            <button
-              type="button"
-              style={segBtnStyle(false)}
-              onClick={applyAllSides}
-              data-testid="borders-preset-all"
-            >
-              {t('dialogs.bordersShading.presetBox')}
-            </button>
-            <button
-              type="button"
-              style={segBtnStyle(false)}
-              onClick={clearAllSides}
-              data-testid="borders-preset-none"
-            >
-              {t('dialogs.bordersShading.presetNone')}
-            </button>
-          </div>
+    <FocusTrap>
+      <div
+        ref={panelRef}
+        style={panelStyle}
+        role="dialog"
+        aria-label={t('dialogs.bordersShading.title')}
+        data-testid="borders-shading-panel"
+      >
+        <div style={headerStyle}>
+          <span style={titleStyle}>{t('dialogs.bordersShading.title')}</span>
+          <button
+            type="button"
+            style={closeBtnStyle}
+            aria-label={t('common.close')}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        <div style={bodyStyle}>
+          <div>
+            <div style={sectionHeadStyle}>{t('dialogs.bordersShading.tabBorders')}</div>
+            <BorderEdgePreview borders={previewBorders} onToggleSide={toggleSide} />
+            <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+              <button
+                type="button"
+                style={segBtnStyle(false)}
+                onClick={applyAllSides}
+                data-testid="borders-preset-all"
+              >
+                {t('dialogs.bordersShading.presetBox')}
+              </button>
+              <button
+                type="button"
+                style={segBtnStyle(false)}
+                onClick={clearAllSides}
+                data-testid="borders-preset-none"
+              >
+                {t('dialogs.bordersShading.presetNone')}
+              </button>
+            </div>
 
-          <div style={{ marginTop: 12 }}>
-            <div style={subLabelStyle}>{t('dialogs.bordersShading.lineStyle')}</div>
-            <div style={segGroupStyle}>
-              {LINE_STYLES.map((s) => (
-                <button
-                  key={s.value}
-                  type="button"
-                  style={{
-                    ...segBtnStyle(penStyle === s.value),
-                    color: 'var(--doc-text-on-surface)',
-                  }}
-                  onClick={() => setPenStyle(s.value)}
-                  aria-label={t(s.labelKey)}
-                  title={t(s.labelKey)}
-                  data-testid={`borders-style-${s.value}`}
-                >
-                  <LineSample style={s.value} />
-                </button>
-              ))}
+            <div style={{ marginTop: 12 }}>
+              <div style={subLabelStyle}>{t('dialogs.bordersShading.lineStyle')}</div>
+              <div style={segGroupStyle}>
+                {LINE_STYLES.map((s) => (
+                  <button
+                    key={s.value}
+                    type="button"
+                    style={{
+                      ...segBtnStyle(penStyle === s.value),
+                      color: 'var(--doc-text-on-surface)',
+                    }}
+                    onClick={() => setPenStyle(s.value)}
+                    aria-label={t(s.labelKey)}
+                    title={t(s.labelKey)}
+                    data-testid={`borders-style-${s.value}`}
+                  >
+                    <LineSample style={s.value} />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginTop: 12 }}>
+              <div style={subLabelStyle}>{t('dialogs.bordersShading.widthPt')}</div>
+              <div style={segGroupStyle}>
+                {LINE_WIDTHS.map((w) => (
+                  <button
+                    key={w.size}
+                    type="button"
+                    style={{
+                      ...segBtnStyle(penSize === w.size),
+                      color: 'var(--doc-text-on-surface)',
+                    }}
+                    onClick={() => setPenSize(w.size)}
+                    aria-label={w.label}
+                    title={w.label}
+                    data-testid={`borders-width-${w.size}`}
+                  >
+                    <LineSample style="single" thickness={w.thickness} />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginTop: 12 }}>
+              <ColorField
+                label={t('dialogs.bordersShading.color')}
+                value={penColor}
+                onChange={setPenColor}
+              />
             </div>
           </div>
 
-          <div style={{ marginTop: 12 }}>
-            <div style={subLabelStyle}>{t('dialogs.bordersShading.widthPt')}</div>
-            <div style={segGroupStyle}>
-              {LINE_WIDTHS.map((w) => (
-                <button
-                  key={w.size}
-                  type="button"
-                  style={{
-                    ...segBtnStyle(penSize === w.size),
-                    color: 'var(--doc-text-on-surface)',
-                  }}
-                  onClick={() => setPenSize(w.size)}
-                  aria-label={w.label}
-                  title={w.label}
-                  data-testid={`borders-width-${w.size}`}
-                >
-                  <LineSample style="single" thickness={w.thickness} />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ marginTop: 12 }}>
+          <div style={{ borderTop: '1px solid var(--doc-border-light, #f0eee9)', paddingTop: 12 }}>
+            <div style={sectionHeadStyle}>{t('dialogs.bordersShading.tabShading')}</div>
             <ColorField
-              label={t('dialogs.bordersShading.color')}
-              value={penColor}
-              onChange={setPenColor}
+              label={t('dialogs.bordersShading.fillColor')}
+              value={value.shading.fillHex}
+              onChange={(hex) => commit({ ...value, shading: { ...value.shading, fillHex: hex } })}
+              allowNone
             />
-          </div>
-        </div>
 
-        <div style={{ borderTop: '1px solid var(--doc-border-light, #f0eee9)', paddingTop: 12 }}>
-          <div style={sectionHeadStyle}>{t('dialogs.bordersShading.tabShading')}</div>
-          <ColorField
-            label={t('dialogs.bordersShading.fillColor')}
-            value={value.shading.fillHex}
-            onChange={(hex) => commit({ ...value, shading: { ...value.shading, fillHex: hex } })}
-            allowNone
-          />
-
-          <div style={{ marginTop: 10 }}>
-            <div style={subLabelStyle}>{t('dialogs.bordersShading.pattern')}</div>
-            <div style={segGroupStyle}>
-              {SHADING_PATTERNS.map((p) => (
-                <button
-                  key={p.value}
-                  type="button"
-                  style={{
-                    ...segBtnStyle(value.shading.pattern === p.value),
-                    fontSize: 11,
-                  }}
-                  onClick={() =>
-                    commit({ ...value, shading: { ...value.shading, pattern: p.value } })
-                  }
-                  data-testid={`shading-pattern-${p.value}`}
-                >
-                  {p.value === 'clear'
-                    ? t('dialogs.bordersShading.patternClear')
-                    : p.value === 'solid'
-                      ? t('dialogs.bordersShading.patternSolid')
-                      : p.label}
-                </button>
-              ))}
+            <div style={{ marginTop: 10 }}>
+              <div style={subLabelStyle}>{t('dialogs.bordersShading.pattern')}</div>
+              <div style={segGroupStyle}>
+                {SHADING_PATTERNS.map((p) => (
+                  <button
+                    key={p.value}
+                    type="button"
+                    style={{
+                      ...segBtnStyle(value.shading.pattern === p.value),
+                      fontSize: 11,
+                    }}
+                    onClick={() =>
+                      commit({ ...value, shading: { ...value.shading, pattern: p.value } })
+                    }
+                    data-testid={`shading-pattern-${p.value}`}
+                  >
+                    {p.value === 'clear'
+                      ? t('dialogs.bordersShading.patternClear')
+                      : p.value === 'solid'
+                        ? t('dialogs.bordersShading.patternSolid')
+                        : p.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </FocusTrap>
   );
 }
 

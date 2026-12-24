@@ -254,6 +254,20 @@ export function CommandPaletteDialog({ isOpen, onClose, items }: CommandPaletteD
     return () => window.clearTimeout(timeoutId);
   }, [isOpen]);
 
+  // Escape closes from anywhere in the palette, not only from the search
+  // field: Tab moves focus onto the list, and the key must still work there.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
@@ -389,9 +403,6 @@ export function CommandPaletteDialog({ isOpen, onClose, items }: CommandPaletteD
                 } else if (e.key === 'Enter') {
                   e.preventDefault();
                   void run(current);
-                } else if (e.key === 'Escape') {
-                  e.preventDefault();
-                  onClose();
                 }
               }}
               style={inputStyle}

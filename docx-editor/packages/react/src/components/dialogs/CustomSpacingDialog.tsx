@@ -18,6 +18,7 @@
  */
 import React, { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from '../../i18n';
+import { FocusTrap } from '../ui/FocusTrap';
 
 export type LineSpacingRuleValue = 'auto' | 'exact' | 'atLeast';
 
@@ -197,173 +198,177 @@ export function CustomSpacingDialog({
     commit({ ...value, [key]: v });
 
   return (
-    <div
-      style={panelStyle}
-      role="dialog"
-      aria-label={t('dialogs.customSpacing.title')}
-      data-testid="custom-spacing-dialog"
-    >
-      <div style={headerStyle}>
-        <span style={titleStyle}>{t('dialogs.customSpacing.title')}</span>
-        <button
-          type="button"
-          style={closeBtnStyle}
-          aria-label={t('common.close')}
-          onClick={onClose}
-        >
-          ×
-        </button>
-      </div>
-      <div style={bodyStyle}>
-        <div>
-          <div style={sectionHeadStyle}>{t('dialogs.customSpacing.lineSpacing')}</div>
-          <div style={segGroupStyle}>
-            {PRESETS.map((p) => (
-              <button
-                key={p.twips}
-                type="button"
-                style={segBtnStyle(
-                  value.lineSpacingRule === 'auto' && value.lineSpacing === p.twips
-                )}
-                onClick={() => commit({ ...value, lineSpacingRule: 'auto', lineSpacing: p.twips })}
-                data-testid={`spacing-preset-${p.label}`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <div style={{ ...rowStyle, marginTop: 8 }}>
-            <label style={labelStyle} htmlFor="cs-rule">
-              {t('dialogs.customSpacing.rule')}
-            </label>
+    <FocusTrap>
+      <div
+        style={panelStyle}
+        role="dialog"
+        aria-label={t('dialogs.customSpacing.title')}
+        data-testid="custom-spacing-dialog"
+      >
+        <div style={headerStyle}>
+          <span style={titleStyle}>{t('dialogs.customSpacing.title')}</span>
+          <button
+            type="button"
+            style={closeBtnStyle}
+            aria-label={t('common.close')}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        <div style={bodyStyle}>
+          <div>
+            <div style={sectionHeadStyle}>{t('dialogs.customSpacing.lineSpacing')}</div>
             <div style={segGroupStyle}>
-              {(['auto', 'atLeast', 'exact'] as const).map((r) => (
+              {PRESETS.map((p) => (
                 <button
-                  key={r}
+                  key={p.twips}
                   type="button"
-                  style={segBtnStyle(value.lineSpacingRule === r)}
-                  onClick={() => update('lineSpacingRule', r)}
+                  style={segBtnStyle(
+                    value.lineSpacingRule === 'auto' && value.lineSpacing === p.twips
+                  )}
+                  onClick={() =>
+                    commit({ ...value, lineSpacingRule: 'auto', lineSpacing: p.twips })
+                  }
+                  data-testid={`spacing-preset-${p.label}`}
                 >
-                  {t(`dialogs.customSpacing.rule_${r}`)}
+                  {p.label}
                 </button>
               ))}
             </div>
+            <div style={{ ...rowStyle, marginTop: 8 }}>
+              <label style={labelStyle} htmlFor="cs-rule">
+                {t('dialogs.customSpacing.rule')}
+              </label>
+              <div style={segGroupStyle}>
+                {(['auto', 'atLeast', 'exact'] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    style={segBtnStyle(value.lineSpacingRule === r)}
+                    onClick={() => update('lineSpacingRule', r)}
+                  >
+                    {t(`dialogs.customSpacing.rule_${r}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{ ...rowStyle, marginTop: 8 }}>
+              <label style={labelStyle} htmlFor="cs-line-value">
+                {value.lineSpacingRule === 'auto'
+                  ? t('dialogs.customSpacing.multipleOf')
+                  : t('dialogs.customSpacing.atPt')}
+              </label>
+              <input
+                id="cs-line-value"
+                type="number"
+                step={value.lineSpacingRule === 'auto' ? 0.05 : 1}
+                min={0}
+                style={inputStyle}
+                value={
+                  value.lineSpacingRule === 'auto'
+                    ? Math.round((value.lineSpacing / 240) * 100) / 100 || 1
+                    : twipsToPt(value.lineSpacing)
+                }
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  update(
+                    'lineSpacing',
+                    value.lineSpacingRule === 'auto' ? Math.round(n * 240) : ptToTwips(n)
+                  );
+                }}
+                data-testid="spacing-line-value"
+              />
+            </div>
           </div>
-          <div style={{ ...rowStyle, marginTop: 8 }}>
-            <label style={labelStyle} htmlFor="cs-line-value">
-              {value.lineSpacingRule === 'auto'
-                ? t('dialogs.customSpacing.multipleOf')
-                : t('dialogs.customSpacing.atPt')}
-            </label>
-            <input
-              id="cs-line-value"
-              type="number"
-              step={value.lineSpacingRule === 'auto' ? 0.05 : 1}
-              min={0}
-              style={inputStyle}
-              value={
-                value.lineSpacingRule === 'auto'
-                  ? Math.round((value.lineSpacing / 240) * 100) / 100 || 1
-                  : twipsToPt(value.lineSpacing)
-              }
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                update(
-                  'lineSpacing',
-                  value.lineSpacingRule === 'auto' ? Math.round(n * 240) : ptToTwips(n)
-                );
-              }}
-              data-testid="spacing-line-value"
-            />
-          </div>
-        </div>
 
-        <div>
-          <div style={sectionHeadStyle}>{t('dialogs.customSpacing.paragraphSpacing')}</div>
-          <div style={rowStyle}>
-            <label style={labelStyle} htmlFor="cs-before">
-              {t('dialogs.customSpacing.beforePt')}
+          <div>
+            <div style={sectionHeadStyle}>{t('dialogs.customSpacing.paragraphSpacing')}</div>
+            <div style={rowStyle}>
+              <label style={labelStyle} htmlFor="cs-before">
+                {t('dialogs.customSpacing.beforePt')}
+              </label>
+              <input
+                id="cs-before"
+                type="number"
+                step={1}
+                min={0}
+                style={inputStyle}
+                value={twipsToPt(value.spaceBefore)}
+                onChange={(e) => update('spaceBefore', ptToTwips(Number(e.target.value)))}
+                data-testid="spacing-before"
+              />
+            </div>
+            <div style={{ ...rowStyle, marginTop: 6 }}>
+              <label style={labelStyle} htmlFor="cs-after">
+                {t('dialogs.customSpacing.afterPt')}
+              </label>
+              <input
+                id="cs-after"
+                type="number"
+                step={1}
+                min={0}
+                style={inputStyle}
+                value={twipsToPt(value.spaceAfter)}
+                onChange={(e) => update('spaceAfter', ptToTwips(Number(e.target.value)))}
+                data-testid="spacing-after"
+              />
+            </div>
+            <label style={{ ...checkboxLabelStyle, marginTop: 8 }}>
+              <input
+                type="checkbox"
+                checked={value.contextualSpacing}
+                onChange={(e) => update('contextualSpacing', e.target.checked)}
+                data-testid="spacing-contextual"
+              />
+              {t('dialogs.customSpacing.contextualSpacing')}
             </label>
-            <input
-              id="cs-before"
-              type="number"
-              step={1}
-              min={0}
-              style={inputStyle}
-              value={twipsToPt(value.spaceBefore)}
-              onChange={(e) => update('spaceBefore', ptToTwips(Number(e.target.value)))}
-              data-testid="spacing-before"
-            />
           </div>
-          <div style={{ ...rowStyle, marginTop: 6 }}>
-            <label style={labelStyle} htmlFor="cs-after">
-              {t('dialogs.customSpacing.afterPt')}
-            </label>
-            <input
-              id="cs-after"
-              type="number"
-              step={1}
-              min={0}
-              style={inputStyle}
-              value={twipsToPt(value.spaceAfter)}
-              onChange={(e) => update('spaceAfter', ptToTwips(Number(e.target.value)))}
-              data-testid="spacing-after"
-            />
-          </div>
-          <label style={{ ...checkboxLabelStyle, marginTop: 8 }}>
-            <input
-              type="checkbox"
-              checked={value.contextualSpacing}
-              onChange={(e) => update('contextualSpacing', e.target.checked)}
-              data-testid="spacing-contextual"
-            />
-            {t('dialogs.customSpacing.contextualSpacing')}
-          </label>
-        </div>
 
-        <div>
-          <div style={sectionHeadStyle}>{t('dialogs.customSpacing.pagination')}</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <label style={checkboxLabelStyle}>
-              <input
-                type="checkbox"
-                checked={value.widowControl}
-                onChange={(e) => update('widowControl', e.target.checked)}
-                data-testid="spacing-widow"
-              />
-              {t('dialogs.customSpacing.widowControl')}
-            </label>
-            <label style={checkboxLabelStyle}>
-              <input
-                type="checkbox"
-                checked={value.keepNext}
-                onChange={(e) => update('keepNext', e.target.checked)}
-                data-testid="spacing-keep-next"
-              />
-              {t('dialogs.customSpacing.keepNext')}
-            </label>
-            <label style={checkboxLabelStyle}>
-              <input
-                type="checkbox"
-                checked={value.keepLines}
-                onChange={(e) => update('keepLines', e.target.checked)}
-                data-testid="spacing-keep-lines"
-              />
-              {t('dialogs.customSpacing.keepLines')}
-            </label>
-            <label style={checkboxLabelStyle}>
-              <input
-                type="checkbox"
-                checked={value.pageBreakBefore}
-                onChange={(e) => update('pageBreakBefore', e.target.checked)}
-                data-testid="spacing-page-break-before"
-              />
-              {t('dialogs.customSpacing.pageBreakBefore')}
-            </label>
+          <div>
+            <div style={sectionHeadStyle}>{t('dialogs.customSpacing.pagination')}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={checkboxLabelStyle}>
+                <input
+                  type="checkbox"
+                  checked={value.widowControl}
+                  onChange={(e) => update('widowControl', e.target.checked)}
+                  data-testid="spacing-widow"
+                />
+                {t('dialogs.customSpacing.widowControl')}
+              </label>
+              <label style={checkboxLabelStyle}>
+                <input
+                  type="checkbox"
+                  checked={value.keepNext}
+                  onChange={(e) => update('keepNext', e.target.checked)}
+                  data-testid="spacing-keep-next"
+                />
+                {t('dialogs.customSpacing.keepNext')}
+              </label>
+              <label style={checkboxLabelStyle}>
+                <input
+                  type="checkbox"
+                  checked={value.keepLines}
+                  onChange={(e) => update('keepLines', e.target.checked)}
+                  data-testid="spacing-keep-lines"
+                />
+                {t('dialogs.customSpacing.keepLines')}
+              </label>
+              <label style={checkboxLabelStyle}>
+                <input
+                  type="checkbox"
+                  checked={value.pageBreakBefore}
+                  onChange={(e) => update('pageBreakBefore', e.target.checked)}
+                  data-testid="spacing-page-break-before"
+                />
+                {t('dialogs.customSpacing.pageBreakBefore')}
+              </label>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </FocusTrap>
   );
 }
 
