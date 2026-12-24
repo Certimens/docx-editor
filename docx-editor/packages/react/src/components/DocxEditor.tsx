@@ -90,7 +90,7 @@ import { NodeSelection, Plugin, PluginKey } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { Mark as PMMark } from 'prosemirror-model';
 import { undo as pmUndo, redo as pmRedo } from 'prosemirror-history';
-import { undoCommand as yUndoCommand, redoCommand as yRedoCommand } from 'y-prosemirror';
+import { useCollabUndo } from '../hooks/useCollabUndo';
 import type { ReactSidebarItem } from '../plugin-api/types';
 import type { HeadingInfo } from '@eigenpal/docx-core/utils';
 import { checkAccessibility, type AccessibilityIssue } from '@eigenpal/docx-core/utils';
@@ -2949,6 +2949,9 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
   // Helper to undo in the active editor. Under collab, undo is owned by
   // y-prosemirror's UndoManager (native history is disabled) — drive it on the
   // active view so the toolbar/ref match the Ctrl+Z keymap wired in useCollab.
+  // The commands come through `useCollabUndo`, which imports y-prosemirror —
+  // an optional peer — only for an editor that collaborates.
+  const collabUndo = useCollabUndo(externalContent);
   const undoActiveEditor = useCallback(() => {
     if (hfEditPosition && hfEditorRef.current) {
       hfEditorRef.current.undo();
@@ -2956,11 +2959,11 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     }
     if (externalContent) {
       const view = getActiveEditorView();
-      if (view) yUndoCommand(view.state, view.dispatch);
+      if (view) collabUndo.undo(view.state, view.dispatch);
       return;
     }
     pagedEditorRef.current?.undo();
-  }, [hfEditPosition, externalContent, getActiveEditorView]);
+  }, [hfEditPosition, externalContent, getActiveEditorView, collabUndo]);
 
   // Helper to redo in the active editor
   const redoActiveEditor = useCallback(() => {
@@ -2970,23 +2973,23 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     }
     if (externalContent) {
       const view = getActiveEditorView();
-      if (view) yRedoCommand(view.state, view.dispatch);
+      if (view) collabUndo.redo(view.state, view.dispatch);
       return;
     }
     pagedEditorRef.current?.redo();
-  }, [hfEditPosition, externalContent, getActiveEditorView]);
+  }, [hfEditPosition, externalContent, getActiveEditorView, collabUndo]);
 
   const canUndoActiveEditor = useMemo(() => {
     const view = getActiveEditorView();
     if (!view) return false;
-    return externalContent ? !!yUndoCommand(view.state) : pmUndo(view.state);
-  }, [getActiveEditorView, state.selectionFormatting, hfEditPosition, externalContent]);
+    return externalContent ? collabUndo.undo(view.state) : pmUndo(view.state);
+  }, [getActiveEditorView, state.selectionFormatting, hfEditPosition, externalContent, collabUndo]);
 
   const canRedoActiveEditor = useMemo(() => {
     const view = getActiveEditorView();
     if (!view) return false;
-    return externalContent ? !!yRedoCommand(view.state) : pmRedo(view.state);
-  }, [getActiveEditorView, state.selectionFormatting, hfEditPosition, externalContent]);
+    return externalContent ? collabUndo.redo(view.state) : pmRedo(view.state);
+  }, [getActiveEditorView, state.selectionFormatting, hfEditPosition, externalContent, collabUndo]);
 
   // Find/Replace hook
   const findReplace = useFindReplace();
@@ -8824,14 +8827,14 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
       undo: () => {
         if (externalContent) {
           const view = getActiveEditorView();
-          return view ? (yUndoCommand(view.state, view.dispatch) ?? false) : false;
+          return view ? collabUndo.undo(view.state, view.dispatch) : false;
         }
         return pagedEditorRef.current?.undo() ?? false;
       },
       redo: () => {
         if (externalContent) {
           const view = getActiveEditorView();
-          return view ? (yRedoCommand(view.state, view.dispatch) ?? false) : false;
+          return view ? collabUndo.redo(view.state, view.dispatch) : false;
         }
         return pagedEditorRef.current?.redo() ?? false;
       },
@@ -8872,6 +8875,7 @@ const DocxEditorInner = forwardRef<DocxEditorRef, DocxEditorProps>(function Docx
     loadBuffer,
     comments,
     extensionManager,
+    collabUndo,
   ]);
 
   // onReady — fire once, after the editor has mounted and the initial document
