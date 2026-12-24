@@ -10,8 +10,10 @@
  * The PM `SpellcheckExtension` lives in `@eigenpal/docx-core` and has
  * no idea how to look words up; it calls into the shared accessors
  * below, which the React package wires once the dictionary download
- * has finished. Until then, `isMisspelled()` returns `false` for every
- * word — so the editor renders cleanly while the dictionary streams.
+ * has finished and the engine has read it (`buildEngine`, in slices that
+ * never hold the thread). Until then, `isMisspelled()` returns `false`
+ * for every word — so the editor renders cleanly and stays responsive
+ * while the dictionary arrives.
  *
  * Nothing here costs anything until spell-check is switched on: the
  * engine (`nspell`) is a dynamic import and the dictionary comes from a
@@ -25,6 +27,7 @@
  */
 
 import type NSpell from 'nspell';
+import { buildEngine } from './buildEngine';
 import { rankSuggestions } from './suggest';
 
 /** A Hunspell dictionary, as the text of its two files. */
@@ -235,8 +238,12 @@ export function loadSpellChecker(): Promise<NSpell> {
       import('nspell'),
       loadDictionary(language),
     ]);
-    const engine = createEngine(dictionary.aff, dictionary.dic);
-    if (mine !== generation) throw new Error('spellcheck-reconfigured');
+    // Reading a dictionary into the engine is seconds of work for a
+    // language that inflects: `buildEngine` does it in slices, so the
+    // page keeps painting and taking keystrokes while the words arrive.
+    const isCurrent = () => mine === generation;
+    const engine = await buildEngine(createEngine, dictionary, { isCurrent });
+    if (!isCurrent()) throw new Error('spellcheck-reconfigured');
     spell = engine;
     stateVersion++;
     // The other accepted languages follow in the background: until one
@@ -244,9 +251,10 @@ export function loadSpellChecker(): Promise<NSpell> {
     for (const other of alsoAccept) {
       if (other === language) continue;
       void loadDictionary(other)
-        .then((extra) => {
-          if (mine !== generation) return;
-          accepted = [...accepted, createEngine(extra.aff, extra.dic)];
+        .then((extra) => buildEngine(createEngine, extra, { isCurrent }))
+        .then((extraEngine) => {
+          if (!isCurrent()) return;
+          accepted = [...accepted, extraEngine];
           stateVersion++;
           notifyLoaded();
         })

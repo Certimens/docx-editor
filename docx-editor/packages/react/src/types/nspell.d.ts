@@ -13,9 +13,11 @@ declare module 'nspell' {
     suggest(word: string): string[];
     add(word: string): void;
     remove(word: string): void;
+    /** Add the entries of a .dic file; its first line (the count) is skipped. */
+    dictionary(dic: string | Uint8Array): NSpell;
   }
 
-  function NSpell(aff: string | Uint8Array, dic: string | Uint8Array): NSpell;
+  function NSpell(aff: string | Uint8Array, dic?: string | Uint8Array): NSpell;
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace NSpell {}
 
